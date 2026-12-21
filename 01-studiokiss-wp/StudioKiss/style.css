@@ -1,0 +1,17 @@
+/*
+Theme Name: StudioKiss
+Theme URI: https://studiokiss.spb.ru
+Author: StudioKiss Design Bureau
+Author URI: https://studiokiss.spb.ru
+Description: Тема WordPress для фотостудии «StudioKiss» в Санкт-Петербурге. Включает главную со слайдерами галереи и залов, быстрым меню, блоком из 3 услуг и формой заявки (AJAX и POST), каталог услуг с фильтром и пагинацией, галерею с лайтбоксом, страницы залов, о нас и контакты. Адаптивна под мобильные и десктоп.
+Version: 2.0.0
+Requires at least: 6.0
+Tested up to: 6.7
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: studiokiss
+Tags: photography, portfolio, studio, editorial, responsive-layout, custom-menu, featured-images, theme-options
+*/
+
+/* Основные стили подключены через assets/css/main.css в functions.php */

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Заказать мероприятие — StudioKiss®</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Unbounded:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../StudioKiss/assets/css/main.css">
+</head>
+<body>
+<header class="site-header" id="top">
+  <div class="header-grid">
+    <a class="brand-logo" href="index.html">
+      <span class="brand-mark" aria-hidden="true">SK</span>
+      <span class="brand-text">
+        <span class="brand-name">StudioKiss<sup>®</sup></span>
+        <span class="brand-tag">Санкт-Петербург</span>
+      </span>
+    </a>
+    <nav class="primary-nav" id="primary-nav" aria-label="Основная навигация" data-nav>
+      <ul class="nav-list">
+        <li><a href="index.html">Главная</a></li>
+        <li><a href="about.html">О нас</a></li>
+        <li><a href="gallery.html">Галерея</a></li>
+        <li><a href="services.html">Услуги</a></li>
+        <li><a href="studios.html">Студии</a></li>
+        <li><a href="contacts.html">Контакты</a></li>
+      </ul>
+      <div class="nav-mobile-meta">
+        <div>
+          <a href="tel:+78126042815">+7 (812) 604-28-15</a><br>
+          <a href="mailto:desk@studiokiss.spb.ru">desk@studiokiss.spb.ru</a>
+        </div>
+        <div class="nav-mobile-socials">
+          <a href="https://vk.com/" target="_blank" rel="noopener noreferrer" class="social-btn">VK</a>
+          <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="social-btn">TG</a>
+          <a href="https://behance.net/" target="_blank" rel="noopener noreferrer" class="social-btn">BE</a>
+        </div>
+        <a href="booking.html" class="btn btn-primary btn-block"><span>Заказать мероприятие</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </nav>
+    <div class="header-right">
+      <div class="header-contacts">
+        <a href="tel:+78126042815">+7 (812) 604-28-15</a>
+        <a href="mailto:desk@studiokiss.spb.ru">desk@studiokiss.spb.ru</a>
+      </div>
+      <div class="header-socials">
+        <a href="https://vk.com/" target="_blank" rel="noopener noreferrer" class="social-btn">VK</a>
+        <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="social-btn">TG</a>
+        <a href="https://behance.net/" target="_blank" rel="noopener noreferrer" class="social-btn">BE</a>
+      </div>
+      <a href="booking.html" class="header-cta"><span>Заявка</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <button class="burger-btn" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="primary-nav" data-burger>
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main class="site-main">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow eyebrow--dark">Онлайн-бронирование</span>
+      <h1>Заказать мероприятие</h1>
+      <p class="page-lead">Опишите формат съёмки или события — администратор проверит расписание залов и перезвонит в течение 15 минут.</p>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="container">
+      <div class="booking-frame">
+        <div class="booking-copy">
+          <div>
+            <span class="eyebrow eyebrow--dark">Без предоплаты на этапе заявки</span>
+            <h2>Резерв зала и команды</h2>
+            <p>Оплата вносится только после подтверждения свободных слотов и согласования светового сетапа с администратором.</p>
+          </div>
+          <ul class="booking-perks">
+            <li>Бесплатный перенос даты за 48 часов</li>
+            <li>Помощь ассистента со светом Profoto / Aputure</li>
+            <li>Гримёрка на 3 места за час до съёмки</li>
+            <li>Закрытый договор для юридических лиц</li>
+          </ul>
+          <div class="booking-direct">
+            <a href="tel:+78126042815">+7 (812) 604-28-15</a>
+            <a href="mailto:desk@studiokiss.spb.ru">desk@studiokiss.spb.ru</a>
+          </div>
+        </div>
+
+        <form class="booking-form" data-booking-form>
+          <div class="form-row">
+            <label for="pb-event"><span>01</span> Мероприятие</label>
+            <select id="pb-event" name="event" required>
+              <option value="">Выберите формат мероприятия</option>
+              <option value="Портрет и арт-съёмка">Портрет и арт-съёмка</option>
+              <option value="Свадебная серия в студии">Свадебная серия в студии</option>
+              <option value="Семейный архив">Семейный архив</option>
+              <option value="Парная серия (Love Story)">Парная серия (Love Story)</option>
+              <option value="Предметный и бренд-продакшн">Предметный и бренд-продакшн</option>
+              <option value="Аренда зала (Контраст / Моно / Воздух)">Аренда зала (Контраст / Моно / Воздух)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="pb-fio"><span>02</span> ФИО</label>
+            <input type="text" id="pb-fio" name="fio" placeholder="Соколова Мария Андреевна" required>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="pb-phone"><span>03</span> Телефон</label>
+              <input type="tel" id="pb-phone" name="phone" placeholder="+7 (921) 000-00-00" required>
+            </div>
+            <div class="form-row">
+              <label for="pb-email"><span>04</span> Электронная почта</label>
+              <input type="email" id="pb-email" name="email" placeholder="maria@example.ru" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="pb-date"><span>05</span> Предполагаемая дата</label>
+            <input type="date" id="pb-date" name="event_date" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block"><span>Отправить заявку</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <div class="form-feedback" role="status" aria-live="polite" data-form-feedback></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-cell">
+        <a class="brand-logo brand-logo--light" href="index.html">
+          <span class="brand-mark">SK</span>
+          <span class="brand-text"><span class="brand-name">StudioKiss<sup>®</sup></span><span class="brand-tag">Санкт-Петербург</span></span>
+        </a>
+        <p class="footer-lead">Три архитектурных зала в центре Петербурга и команда продакшна.</p>
+        <div class="social-links social-links--footer">
+          <a href="https://vk.com/" target="_blank" rel="noopener noreferrer" class="social-btn">VK</a>
+          <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="social-btn">TG</a>
+          <a href="https://behance.net/" target="_blank" rel="noopener noreferrer" class="social-btn">BE</a>
+        </div>
+      </div>
+      <div class="footer-cell">
+        <h3 class="footer-title">Навигация</h3>
+        <ul class="footer-menu">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="about.html">О нас</a></li>
+          <li><a href="gallery.html">Галерея работ</a></li>
+          <li><a href="booking.html">Заказать мероприятие</a></li>
+          <li><a href="services.html">Наши услуги</a></li>
+          <li><a href="studios.html">Интерьерные студии</a></li>
+          <li><a href="contacts.html">Контакты</a></li>
+        </ul>
+      </div>
+      <div class="footer-cell">
+        <h3 class="footer-title">Контакты</h3>
+        <ul class="footer-contacts">
+          <li><a href="tel:+78126042815">+7 (812) 604-28-15</a></li>
+          <li><a href="mailto:desk@studiokiss.spb.ru">desk@studiokiss.spb.ru</a></li>
+          <li>г. Санкт-Петербург, ул. Некрасова, д. 39Б</li>
+          <li>Ежедневно, 09:00–23:00</li>
+        </ul>
+      </div>
+      <div class="footer-cell">
+        <h3 class="footer-title">Реквизиты</h3>
+        <p class="footer-requisites">ООО «СтудиоКисс СПб»<br>ИНН 7842198340<br>ОГРН 1247800051920</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <span>&copy; 2026 ООО «СтудиоКисс СПб», все права защищены</span>
+      <a href="#top" class="back-to-top"><span>Наверх</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<script src="../StudioKiss/assets/js/main.js"></script>
+</body>
+</html>

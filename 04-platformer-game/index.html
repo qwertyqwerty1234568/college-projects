@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="Индустриальный платформер о латунном курьере в трёх часовых секторах" />
+  <title>Сталь и искра — Iron &amp; Spark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-shell" class="game-shell">
+    <canvas id="game-canvas" aria-label="Игровое поле Сталь и искра"></canvas>
+
+    <!-- Панель состояния (HUD) -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-left">
+        <div class="hud-plate hud-hearts" id="hud-hearts" title="Целостность корпуса"></div>
+        <div class="hud-plate hud-counter" title="Латунные шестерни">
+          <svg class="hud-svg hud-svg-brass" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="2.2"></circle>
+            <path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.76 3.76l1.13 1.13M11.11 11.11l1.13 1.13M12.24 3.76l-1.13 1.13M4.89 11.11l-1.13 1.13"></path>
+          </svg>
+          <span id="hud-cogs" class="num">0/0</span>
+        </div>
+        <div class="hud-plate hud-counter" title="Осколки эфира">
+          <svg class="hud-svg hud-svg-cyan" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 1.5l5 3.5-1.5 7L8 14.5 4.5 12 3 5z"></path>
+            <path d="M8 1.5v13"></path>
+          </svg>
+          <span id="hud-shards" class="num">0/3</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-plate hud-sector-badge">
+          <span id="hud-sector-code" class="sector-code">SEC-01</span>
+          <span id="hud-level-name" class="sector-name">Медные Террасы</span>
+        </div>
+        <div class="hud-plate hud-score">
+          <span class="score-label">Счёт</span>
+          <span id="hud-score" class="score-value num">0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-mute" class="icon-btn" type="button" title="Звук (M)" aria-label="Переключить звук">
+          <svg id="icon-sound-on" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.5 3.5L4.5 6H2v4h2.5l3 2.5z"></path>
+            <path d="M10.5 5.8a3.2 3.2 0 0 1 0 4.4"></path>
+            <path d="M12.5 3.8a6 6 0 0 1 0 8.4"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7.5 3.5L4.5 6H2v4h2.5l3 2.5z"></path>
+            <line x1="14" y1="6" x2="10" y2="10"></line>
+            <line x1="10" y1="6" x2="14" y2="10"></line>
+          </svg>
+        </button>
+        <button id="btn-restart-hud" class="icon-btn" type="button" title="Начать заново (R)" aria-label="Начать заново">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 3v3.5H6"></path>
+            <path d="M3.1 9.5A5.2 5.2 0 1 0 4 4.8L2.5 6.5"></path>
+          </svg>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Пауза (P / Esc)" aria-label="Пауза">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5.5" y1="3.5" x2="5.5" y2="12.5"></line>
+            <line x1="10.5" y1="3.5" x2="10.5" y2="12.5"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Главное меню -->
+    <section id="overlay-menu" class="overlay">
+      <div class="console-panel menu-panel">
+        <div class="panel-header-line">
+          <span class="meta-label">Курьер MK-IV</span>
+          <span class="meta-code">Iron &amp; Spark</span>
+        </div>
+
+        <h1 class="game-title">Сталь и искра</h1>
+        <p class="game-subtitle">Проведите часового автоматона через медные террасы, стеклянный акведук и башню часовщика</p>
+
+        <div class="menu-metrics">
+          <div class="metric-cell">
+            <span class="metric-label">Рекорд</span>
+            <strong id="menu-best-score" class="num">0</strong>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">Осколки эфира</span>
+            <strong id="menu-total-shards" class="num metric-cyan">0/9</strong>
+          </div>
+        </div>
+
+        <div id="sector-grid" class="sector-grid" role="list" aria-label="Выбор сектора">
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="4.5 3 13 8 4.5 13"></polygon>
+            </svg>
+            <span>Играть</span>
+          </button>
+          <button id="btn-menu-mute" class="btn btn-ghost" type="button">Звук вкл</button>
+        </div>
+
+        <div class="controls-strip" aria-label="Управление">
+          <span class="ctrl-item"><kbd>A</kbd><kbd>D</kbd> Ход</span>
+          <span class="ctrl-item"><kbd>Space</kbd> Прыжок</span>
+          <span class="ctrl-item"><kbd>Esc</kbd> Пауза</span>
+          <span class="ctrl-item"><kbd>R</kbd> Заново</span>
+          <span class="ctrl-item"><kbd>M</kbd> Звук</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Пауза -->
+    <section id="overlay-pause" class="overlay hidden">
+      <div class="console-panel compact-panel">
+        <div class="panel-tag">Состояние</div>
+        <h2 class="overlay-title">Пауза</h2>
+        <p class="overlay-desc mono-meta" id="pause-level-info">SEC-01 · Медные Террасы</p>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <span>Счёт</span>
+            <strong id="pause-score" class="num">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Шестерни</span>
+            <strong id="pause-cogs" class="num">0/0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Осколки</span>
+            <strong id="pause-shards" class="num stat-cyan">0/3</strong>
+          </div>
+        </div>
+
+        <div class="stack-actions">
+          <button id="btn-resume" class="btn btn-primary" type="button">Продолжить</button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">Начать заново</button>
+          <button id="btn-pause-menu" class="btn btn-ghost" type="button">В меню</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Сектор пройден -->
+    <section id="overlay-complete" class="overlay hidden">
+      <div class="console-panel compact-panel">
+        <div class="panel-tag tag-brass">Сектор пройден</div>
+        <h2 class="overlay-title" id="complete-title">Медные Террасы</h2>
+        <p class="overlay-desc" id="complete-subtitle">Тесла-портал активирован</p>
+
+        <div class="shard-stars" id="complete-shard-stars" aria-label="Собранные осколки эфира"></div>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <span>Счёт</span>
+            <strong id="complete-score" class="num">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Шестерни</span>
+            <strong id="complete-cogs" class="num">0/0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Время</span>
+            <strong id="complete-time" class="num">00:00</strong>
+          </div>
+        </div>
+
+        <div class="bonus-note hidden" id="complete-new-record">Новый рекорд счёта</div>
+
+        <div class="stack-actions">
+          <button id="btn-next-level" class="btn btn-primary" type="button">Следующий сектор</button>
+          <button id="btn-complete-replay" class="btn btn-secondary" type="button">Пройти заново</button>
+          <button id="btn-complete-menu" class="btn btn-ghost" type="button">В меню</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Конец попытки -->
+    <section id="overlay-gameover" class="overlay hidden">
+      <div class="console-panel compact-panel panel-danger">
+        <div class="panel-tag tag-danger">Корпус повреждён</div>
+        <h2 class="overlay-title">Сектор не пройден</h2>
+        <p class="overlay-desc mono-meta" id="gameover-desc">SEC-01 · Медные Террасы</p>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <span>Счёт</span>
+            <strong id="gameover-score" class="num">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Рекорд</span>
+            <strong id="gameover-best" class="num">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Шестерни</span>
+            <strong id="gameover-cogs" class="num">0/0</strong>
+          </div>
+        </div>
+
+        <div class="stack-actions">
+          <button id="btn-gameover-retry" class="btn btn-primary" type="button">Начать заново</button>
+          <button id="btn-gameover-menu" class="btn btn-ghost" type="button">В меню</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Финальная победа -->
+    <section id="overlay-victory" class="overlay hidden">
+      <div class="console-panel compact-panel panel-cyan">
+        <div class="panel-tag tag-cyan">Маршрут завершён</div>
+        <h2 class="overlay-title">Башня пройдена</h2>
+        <p class="overlay-desc">Маяк вершины зажжён. Все три сектора пройдены автоматоном MK-IV.</p>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <span>Итого</span>
+            <strong id="victory-score" class="num">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Рекорд</span>
+            <strong id="victory-best" class="num">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Осколки</span>
+            <strong id="victory-shards" class="num stat-cyan">0/9</strong>
+          </div>
+        </div>
+
+        <div class="bonus-note hidden" id="victory-new-record">Новый рекорд счёта</div>
+
+        <div class="stack-actions">
+          <button id="btn-victory-replay" class="btn btn-primary" type="button">Начать заново</button>
+          <button id="btn-victory-menu" class="btn btn-ghost" type="button">В меню</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Сенсорное управление -->
+    <div id="touch-controls" class="touch-controls hidden" aria-label="Сенсорное управление">
+      <div class="touch-group touch-left">
+        <button id="touch-left" class="touch-btn" type="button" aria-label="Влево">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="10 3 5 8 10 13"></polyline>
+          </svg>
+        </button>
+        <button id="touch-right" class="touch-btn" type="button" aria-label="Вправо">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 3 11 8 6 13"></polyline>
+          </svg>
+        </button>
+      </div>
+      <div class="touch-group touch-right">
+        <button id="touch-jump" class="touch-btn touch-btn-jump" type="button" aria-label="Прыжок">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 10 8 5 13 10"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Уведомление -->
+    <div id="toast-banner" class="toast-banner hidden" aria-live="polite"></div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>

@@ -1,0 +1,576 @@
+openapi: 3.0.3
+info:
+  title: КомфортОтдых REST API
+  version: 1.0.0
+  description: |
+    REST API информационной системы туристической компании **«КомфортОтдых»**
+    для учёта стран, клиентов, туров и бронирований.
+    Все успешные ответы возвращаются в конверте `{ "data": ..., "meta": ... }`,
+    а ошибки — в конверте `{ "error": { "code": ..., "message": ..., "details": ... } }`.
+servers:
+  - url: http://127.0.0.1:8083
+    description: Локальный встроенный сервер PHP
+
+tags:
+  - name: System
+    description: Служебные маршруты и аналитика
+  - name: Countries
+    description: Справочник стран и визовых правил
+  - name: Clients
+    description: База клиентов компании
+  - name: Tours
+    description: Каталог туристических программ
+  - name: Bookings
+    description: Бронирования с транзакционным учётом мест
+
+paths:
+  /api/health:
+    get:
+      tags: [System]
+      summary: Проверка работоспособности API и подключения к БД
+      responses:
+        '200':
+          description: Сервис работает штатно
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status: { type: string, example: ok }
+                      service: { type: string, example: КомфортОтдых REST API }
+                      version: { type: string, example: 1.0.0 }
+                      database: { type: string, example: connected }
+                      driver: { type: string, example: sqlite }
+                      timestamp: { type: string, format: date-time }
+
+  /api/stats:
+    get:
+      tags: [System]
+      summary: Сводная статистика для дашборда
+      responses:
+        '200':
+          description: Количество сущностей, выручка, популярные страны и последние бронирования
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+
+  /api/countries:
+    get:
+      tags: [Countries]
+      summary: Получить список стран
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+          description: Поиск по названию, коду, столице или континенту
+        - name: continent
+          in: query
+          schema: { type: string }
+        - name: visa_required
+          in: query
+          schema: { type: integer, enum: [0, 1] }
+        - name: sort
+          in: query
+          schema: { type: string, example: name }
+          description: Поле сортировки (префикс `-` для убывания)
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Список стран с пагинацией
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Country' }
+                  meta: { $ref: '#/components/schemas/PaginationMeta' }
+    post:
+      tags: [Countries]
+      summary: Добавить новую страну
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CountryInput' }
+      responses:
+        '201':
+          description: Страна создана
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Country' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/countries/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    get:
+      tags: [Countries]
+      summary: Получить страну по ID со списком её туров
+      responses:
+        '200':
+          description: Карточка страны
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Country' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Countries]
+      summary: Полное обновление страны
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CountryInput' }
+      responses:
+        '200': { description: Страна обновлена }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    patch:
+      tags: [Countries]
+      summary: Частичное обновление страны
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CountryInput' }
+      responses:
+        '200': { description: Страна обновлена }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Countries]
+      summary: Удалить страну (409, если привязаны туры)
+      responses:
+        '204': { description: Удалено }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/clients:
+    get:
+      tags: [Clients]
+      summary: Получить список клиентов
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+          description: Поиск по ФИО, email, телефону, паспорту, городу
+        - name: city
+          in: query
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema: { type: string, example: -created_at }
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Список клиентов
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Client' }
+                  meta: { $ref: '#/components/schemas/PaginationMeta' }
+    post:
+      tags: [Clients]
+      summary: Зарегистрировать нового клиента
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClientInput' }
+      responses:
+        '201': { description: Клиент создан }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/clients/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    get:
+      tags: [Clients]
+      summary: Получить клиента по ID с историей бронирований
+      responses:
+        '200': { description: Карточка клиента }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Clients]
+      summary: Полное обновление клиента
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClientInput' }
+      responses:
+        '200': { description: Клиент обновлён }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    patch:
+      tags: [Clients]
+      summary: Частичное обновление клиента
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClientInput' }
+      responses:
+        '200': { description: Клиент обновлён }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Clients]
+      summary: Удалить клиента (каскадно удаляет его брони и возвращает места в турах)
+      responses:
+        '204': { description: Удалено }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/tours:
+    get:
+      tags: [Tours]
+      summary: Получить список туров с фильтрацией и сортировкой
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: country_id
+          in: query
+          schema: { type: integer }
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, draft, sold_out, archived] }
+        - name: min_price
+          in: query
+          schema: { type: number }
+        - name: max_price
+          in: query
+          schema: { type: number }
+        - name: hotel_rating
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 5 }
+        - name: date_from
+          in: query
+          schema: { type: string, format: date }
+        - name: sort
+          in: query
+          schema: { type: string, example: price }
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Список туров
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Tour' }
+                  meta: { $ref: '#/components/schemas/PaginationMeta' }
+    post:
+      tags: [Tours]
+      summary: Создать новый тур
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TourInput' }
+      responses:
+        '201': { description: Тур создан }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/tours/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    get:
+      tags: [Tours]
+      summary: Получить тур по ID (с информацией о стране)
+      responses:
+        '200': { description: Карточка тура }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Tours]
+      summary: Полное обновление тура
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TourInput' }
+      responses:
+        '200': { description: Тур обновлён }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    patch:
+      tags: [Tours]
+      summary: Частичное обновление тура
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TourInput' }
+      responses:
+        '200': { description: Тур обновлён }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Tours]
+      summary: Удалить тур (409 при наличии бронирований)
+      responses:
+        '204': { description: Удалено }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/bookings:
+    get:
+      tags: [Bookings]
+      summary: Получить список бронирований
+      parameters:
+        - name: client_id
+          in: query
+          schema: { type: integer }
+        - name: tour_id
+          in: query
+          schema: { type: integer }
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending, confirmed, paid, cancelled] }
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Список бронирований
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Booking' }
+                  meta: { $ref: '#/components/schemas/PaginationMeta' }
+    post:
+      tags: [Bookings]
+      summary: Создать бронирование (в транзакции резервирует места и считает total_price)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BookingInput' }
+      responses:
+        '201': { description: Бронирование создано }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /api/bookings/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    get:
+      tags: [Bookings]
+      summary: Получить бронирование по ID (с клиентом, туром и страной)
+      responses:
+        '200': { description: Карточка бронирования }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Bookings]
+      summary: Полное обновление бронирования (атомарный пересчёт мест)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BookingInput' }
+      responses:
+        '200': { description: Бронирование обновлено }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    patch:
+      tags: [Bookings]
+      summary: Частичное обновление бронирования (смена статуса, числа туристов, примечаний)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BookingInput' }
+      responses:
+        '200': { description: Бронирование обновлено }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Bookings]
+      summary: Удалить бронирование (возвращает места, если статус не cancelled)
+      responses:
+        '204': { description: Удалено }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    PageParam:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    LimitParam:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+  responses:
+    NotFound:
+      description: Ресурс не найден
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    Conflict:
+      description: Конфликт целостности или бизнес-правила
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    ValidationError:
+      description: Ошибка валидации входных данных
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  schemas:
+    PaginationMeta:
+      type: object
+      properties:
+        page: { type: integer, example: 1 }
+        limit: { type: integer, example: 20 }
+        total: { type: integer, example: 12 }
+        pages: { type: integer, example: 1 }
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: VALIDATION_ERROR }
+            message: { type: string, example: Ошибка валидации данных. }
+            details: { type: object }
+
+    CountryInput:
+      type: object
+      required: [name, code, continent, currency]
+      properties:
+        name: { type: string, example: Испания }
+        code: { type: string, minLength: 2, maxLength: 2, example: ES }
+        continent: { type: string, example: Европа }
+        visa_required: { type: boolean, example: true }
+        currency: { type: string, example: EUR }
+        capital: { type: string, nullable: true, example: Мадрид }
+        description: { type: string, nullable: true }
+
+    Country:
+      allOf:
+        - $ref: '#/components/schemas/CountryInput'
+        - type: object
+          properties:
+            id: { type: integer, example: 1 }
+            tours_count: { type: integer, example: 2 }
+            created_at: { type: string }
+            updated_at: { type: string }
+
+    ClientInput:
+      type: object
+      required: [full_name, email, phone, passport_number]
+      properties:
+        full_name: { type: string, example: Громов Сергей Анатольевич }
+        email: { type: string, format: email, example: s.gromov@komfort-mail.ru }
+        phone: { type: string, example: "+7 (987) 412-63-19" }
+        passport_number: { type: string, example: "9216 408512" }
+        birth_date: { type: string, format: date, nullable: true, example: "1987-04-21" }
+        city: { type: string, nullable: true, example: Казань }
+        notes: { type: string, nullable: true }
+
+    Client:
+      allOf:
+        - $ref: '#/components/schemas/ClientInput'
+        - type: object
+          properties:
+            id: { type: integer, example: 1 }
+            bookings_count: { type: integer, example: 1 }
+            total_spent: { type: number, example: 276000 }
+            created_at: { type: string }
+            updated_at: { type: string }
+
+    TourInput:
+      type: object
+      required: [country_id, title, price, duration_days, start_date, end_date, max_participants]
+      properties:
+        country_id: { type: integer, example: 1 }
+        title: { type: string, example: Барселона и побережье Коста-Брава }
+        description: { type: string, nullable: true }
+        price: { type: number, example: 138000 }
+        duration_days: { type: integer, example: 8 }
+        start_date: { type: string, format: date, example: "2027-05-14" }
+        end_date: { type: string, format: date, example: "2027-05-21" }
+        hotel_name: { type: string, nullable: true, example: Hotel Arts Barcelona }
+        hotel_rating: { type: integer, minimum: 1, maximum: 5, nullable: true, example: 5 }
+        max_participants: { type: integer, example: 16 }
+        available_spots: { type: integer, example: 14 }
+        status: { type: string, enum: [active, draft, sold_out, archived], default: active }
+
+    Tour:
+      allOf:
+        - $ref: '#/components/schemas/TourInput'
+        - type: object
+          properties:
+            id: { type: integer, example: 1 }
+            country: { type: object }
+            active_bookings_count: { type: integer, example: 1 }
+            created_at: { type: string }
+            updated_at: { type: string }
+
+    BookingInput:
+      type: object
+      required: [client_id, tour_id, persons_count]
+      properties:
+        client_id: { type: integer, example: 1 }
+        tour_id: { type: integer, example: 1 }
+        persons_count: { type: integer, minimum: 1, example: 2 }
+        status: { type: string, enum: [pending, confirmed, paid, cancelled], default: pending }
+        notes: { type: string, nullable: true }
+
+    Booking:
+      allOf:
+        - $ref: '#/components/schemas/BookingInput'
+        - type: object
+          properties:
+            id: { type: integer, example: 1 }
+            total_price: { type: number, example: 276000 }
+            client: { type: object }
+            tour: { type: object }
+            booked_at: { type: string }
+            updated_at: { type: string }

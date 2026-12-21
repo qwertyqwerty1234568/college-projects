@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <rect width="1280" height="720" fill="#F4F1EA"/>
+  <rect x="0" y="0" width="60" height="720" fill="#141414"/>
+  <rect x="1220" y="0" width="60" height="720" fill="#141414"/>
+  <rect x="18" y="28" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="104" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="180" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="256" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="332" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="408" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="484" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="560" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="636" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+
+  <rect x="1238" y="28" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="104" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="180" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="256" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="332" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="408" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="484" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="560" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="636" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+
+  <rect x="82" y="26" width="1116" height="668" fill="none" stroke="#141414" stroke-opacity="0.24" stroke-width="2"/>
+  <line x1="82" y1="108" x2="1198" y2="108" stroke="#141414" stroke-opacity="0.2" stroke-width="2"/>
+  <line x1="82" y1="538" x2="1198" y2="538" stroke="#141414" stroke-opacity="0.2" stroke-width="2"/>
+
+  <g>
+    
+              <rect x="82" y="108" width="1116" height="430" fill="#1A1917"/>
+              <rect x="150" y="190" width="210" height="260" rx="6" fill="#D95D24"/>
+              <rect x="140" y="176" width="230" height="22" rx="3" fill="#F4F1EA"/>
+              <rect x="140" y="446" width="230" height="22" rx="3" fill="#F4F1EA"/>
+              <rect x="180" y="248" width="150" height="120" fill="#141414"/>
+              <text x="255" y="302" font-family="Unbounded,sans-serif" font-size="38" font-weight="800" fill="#F4F1EA" text-anchor="middle">400</text>
+              <text x="255" y="340" font-family="IBM Plex Mono,monospace" font-size="16" fill="#D95D24" text-anchor="middle">ISO · 36 EXP</text>
+              <rect x="360" y="232" width="838" height="176" fill="#2A2723"/>
+              <rect x="392" y="264" width="160" height="112" fill="#E8DCC8" fill-opacity="0.16" stroke="#D95D24" stroke-width="2"/>
+              <rect x="576" y="264" width="160" height="112" fill="#D95D24" fill-opacity="0.28" stroke="#F4F1EA" stroke-width="2"/>
+              <rect x="760" y="264" width="160" height="112" fill="#1F6E5C" fill-opacity="0.4" stroke="#F4F1EA" stroke-width="2"/>
+              <rect x="944" y="264" width="160" height="112" fill="#F4F1EA" fill-opacity="0.14" stroke="#D95D24" stroke-width="2"/>
+              <circle cx="656" cy="320" r="34" fill="#F4F1EA"/>
+              <circle cx="840" cy="320" r="24" fill="none" stroke="#F4F1EA" stroke-width="4"/>
+              <line x1="360" y1="248" x2="1198" y2="248" stroke="#F4F1EA" stroke-opacity="0.55" stroke-width="10" stroke-dasharray="14 14"/>
+              <line x1="360" y1="392" x2="1198" y2="392" stroke="#F4F1EA" stroke-opacity="0.55" stroke-width="10" stroke-dasharray="14 14"/>
+            
+  </g>
+
+  <rect x="108" y="48" width="196" height="40" rx="3" fill="#D95D24"/>
+  <text x="206" y="74" font-family="IBM Plex Mono,Consolas,monospace" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.6">ФОТО И СВЕТ</text>
+  <text x="330" y="75" font-family="IBM Plex Mono,Consolas,monospace" font-size="19" font-weight="600" fill="#141414" fill-opacity="0.72" letter-spacing="1">C-41 · 135 FILM</text>
+  <text x="1168" y="77" font-family="IBM Plex Mono,Consolas,monospace" font-size="28" font-weight="700" fill="#D95D24" text-anchor="end">№02</text>
+
+  <rect x="83" y="539" width="1114" height="154" fill="#F4F1EA" fill-opacity="0.94"/>
+  <text x="112" y="600" font-family="Unbounded,IBM Plex Sans,Segoe UI,sans-serif" font-size="40" font-weight="800" fill="#141414" letter-spacing="-0.6">Съёмка на 35 мм:</text>
+  <text x="112" y="646" font-family="Unbounded,IBM Plex Sans,Segoe UI,sans-serif" font-size="34" font-weight="700" fill="#D95D24" letter-spacing="-0.4">проявка дома за вечер</text>
+  <text x="1168" y="668" font-family="IBM Plex Mono,Consolas,monospace" font-size="18" font-weight="500" fill="#141414" fill-opacity="0.68" text-anchor="end">ДЕНИС ЛЕБЕДЕВ · 11:18</text>
+  <g transform="translate(1148,142)" stroke="#141414" stroke-opacity="0.35" stroke-width="2" fill="none">
+    <circle r="16"/>
+    <line x1="-24" y1="0" x2="24" y2="0"/>
+    <line x1="0" y1="-24" x2="0" y2="24"/>
+  </g>
+</svg>

@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "КомфортОтдых — REST API",
+    "description": "Коллекция запросов для тестирования базы данных и REST API туристической компании «КомфортОтдых».",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8083" }
+  ],
+  "item": [
+    {
+      "name": "Система",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+        },
+        {
+          "name": "Статистика для дашборда",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/stats" }
+        }
+      ]
+    },
+    {
+      "name": "Страны",
+      "item": [
+        {
+          "name": "Список стран (поиск ES/VN и фильтр без визы)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/countries?q=вьет&visa_required=0&page=1&limit=20" }
+        },
+        {
+          "name": "Поиск Испании (кириллица)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/countries?q=исп" }
+        },
+        {
+          "name": "Страна по ID (Испания ES с турами)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/countries/1" }
+        },
+        {
+          "name": "Создать страну",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Исландия\",\n  \"code\": \"IS\",\n  \"continent\": \"Европа\",\n  \"visa_required\": true,\n  \"currency\": \"ISK\",\n  \"capital\": \"Рейкьявик\",\n  \"description\": \"Ледники, гейзеры, чёрные пляжи и водопады Золотого кольца.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/countries"
+          }
+        },
+        {
+          "name": "Обновить страну (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"capital\": \"Рейкьявик\",\n  \"visa_required\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/countries/9"
+          }
+        },
+        {
+          "name": "Удалить страну",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/countries/9" }
+        }
+      ]
+    },
+    {
+      "name": "Клиенты",
+      "item": [
+        {
+          "name": "Список клиентов",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/clients?page=1&limit=20" }
+        },
+        {
+          "name": "Поиск клиента по городу",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/clients?city=Казань" }
+        },
+        {
+          "name": "Клиент по ID (с бронями)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/clients/1" }
+        },
+        {
+          "name": "Создать клиента",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Соловьёв Артём Денисович\",\n  \"email\": \"a.solovyev@komfort-mail.ru\",\n  \"phone\": \"+7 (915) 642-18-09\",\n  \"passport_number\": \"4521 884312\",\n  \"birth_date\": \"1991-07-19\",\n  \"city\": \"Челябинск\",\n  \"notes\": \"Тестовый клиент из Postman\"\n}"
+            },
+            "url": "{{baseUrl}}/api/clients"
+          }
+        },
+        {
+          "name": "Обновить клиента (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"city\": \"Екатеринбург\"\n}" },
+            "url": "{{baseUrl}}/api/clients/11"
+          }
+        },
+        {
+          "name": "Удалить клиента",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/clients/11" }
+        }
+      ]
+    },
+    {
+      "name": "Туры",
+      "item": [
+        {
+          "name": "Список туров",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/tours?page=1&limit=20" }
+        },
+        {
+          "name": "Фильтр туров (цена, статус, рейтинг)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/tours?status=active&min_price=100000&max_price=200000&hotel_rating=5&sort=price" }
+        },
+        {
+          "name": "Тур по ID (Барселона, ES)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/tours/1" }
+        },
+        {
+          "name": "Создать тур",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"country_id\": 2,\n  \"title\": \"Остров Фукуок: океан и закаты\",\n  \"description\": \"Прямой перелёт на южный остров Вьетнама, снорклинг и пляжный отдых.\",\n  \"price\": 156000,\n  \"duration_days\": 9,\n  \"start_date\": \"2027-08-10\",\n  \"end_date\": \"2027-08-18\",\n  \"hotel_name\": \"JW Marriott Phu Quoc\",\n  \"hotel_rating\": 5,\n  \"max_participants\": 12,\n  \"status\": \"active\"\n}"
+            },
+            "url": "{{baseUrl}}/api/tours"
+          }
+        },
+        {
+          "name": "Обновить тур (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"price\": 159000\n}" },
+            "url": "{{baseUrl}}/api/tours/13"
+          }
+        },
+        {
+          "name": "Удалить тур",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/tours/13" }
+        }
+      ]
+    },
+    {
+      "name": "Бронирования",
+      "item": [
+        {
+          "name": "Список бронирований",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings?page=1&limit=20" }
+        },
+        {
+          "name": "Бронирование по ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/bookings/1" }
+        },
+        {
+          "name": "Создать бронирование",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client_id\": 9,\n  \"tour_id\": 4,\n  \"persons_count\": 2,\n  \"status\": \"confirmed\",\n  \"notes\": \"Создано через Postman\"\n}"
+            },
+            "url": "{{baseUrl}}/api/bookings"
+          }
+        },
+        {
+          "name": "Отменить бронирование (вернуть места)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"cancelled\"\n}" },
+            "url": "{{baseUrl}}/api/bookings/9"
+          }
+        },
+        {
+          "name": "Удалить бронирование",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/bookings/9" }
+        }
+      ]
+    }
+  ]
+}

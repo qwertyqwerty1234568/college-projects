@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudioKiss® — фотостудия в Санкт-Петербурге</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Unbounded:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../StudioKiss/assets/css/main.css">
+</head>
+<body>
+<header class="site-header" id="top">
+  <div class="header-grid">
+    <a class="brand-logo" href="index.html">
+      <span class="brand-mark" aria-hidden="true">SK</span>
+      <span class="brand-text">
+        <span class="brand-name">StudioKiss<sup>®</sup></span>
+        <span class="brand-tag">Санкт-Петербург</span>
+      </span>
+    </a>
+
+    <nav class="primary-nav" id="primary-nav" aria-label="Основная навигация" data-nav>
+      <ul class="nav-list">
+        <li><a href="index.html" class="is-active">Главная</a></li>
+        <li><a href="about.html">О нас</a></li>
+        <li><a href="gallery.html">Галерея</a></li>
+        <li><a href="services.html">Услуги</a></li>
+        <li><a href="studios.html">Студии</a></li>
+        <li><a href="contacts.html">Контакты</a></li>
+      </ul>
+      <div class="nav-mobile-meta">
+        <div>
+          <a href="tel:+78126042815">+7 (812) 604-28-15</a><br>
+          <a href="mailto:desk@studiokiss.spb.ru">desk@studiokiss.spb.ru</a>
+        </div>
+        <div class="nav-mobile-socials" aria-label="Социальные сети StudioKiss">
+          <a href="https://vk.com/" target="_blank" rel="noopener noreferrer" aria-label="ВКонтакте" class="social-btn">VK</a>
+          <a href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="Telegram" class="social-btn">TG</a>
+          <a href="https://behance.net/" target="_blank" rel="noopener noreferrer" aria-label="Behance" class="social-btn">BE</a>
+        </div>
+        <a href="#booking" class="btn btn-primary btn-block"><span>Заказать мероприятие</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </nav>
+
+    <div class="header-right">
+      <div class="header-contacts">
+        <a href="tel:+78126042815">+7 (812) 604-28-15</a>
+        <a href="mailto:desk@studiokiss.spb.ru">desk@studiokiss.spb.ru</a>
+      </div>
+      <div class="header-socials" aria-label="Социальные сети StudioKiss">
+        <a href="https://vk.com/" target="_blank" rel="noopener noreferrer" aria-label="ВКонтакте" class="social-btn">VK</a>
+        <a href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="Telegram" class="social-btn">TG</a>
+        <a href="https://behance.net/" target="_blank" rel="noopener noreferrer" aria-label="Behance" class="social-btn">BE</a>
+      </div>
+      <a href="#booking" class="header-cta"><span>Заявка</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+
+    <button class="burger-btn" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="primary-nav" data-burger>
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main class="site-main">
+  <!-- Слайдер галереи работ -->
+  <section class="hero-section" id="gallery">
+    <div class="hero-split" data-slider data-autoplay="5500">
+      <div class="hero-panel">
+        <div class="hero-panel-top">
+          <span class="eyebrow eyebrow--light" data-slide-cat>Галерея работ · Архитектура света</span>
+          <span class="hero-edition">СПб · с 2019 года</span>
+        </div>
+
+        <div class="hero-panel-body">
+          <h1 class="hero-title" data-slide-title>Свет, форма и характер</h1>
+          <p class="hero-subtitle" data-slide-desc>Петербургская фотостудия полного цикла: три интерьерных зала, импульсный парк Profoto D2 и журнальный постпродакшн.</p>
+          <div class="hero-actions">
+            <a href="#booking" class="btn btn-primary" data-slide-cta>
+              <span data-slide-cta-label>Заказать мероприятие</span>
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a href="gallery.html" class="btn btn-ghost">Галерея работ</a>
+          </div>
+        </div>
+
+        <div class="hero-controls">
+          <span class="slide-counter" data-slide-counter>01 / 05</span>
+          <div class="slider-bars" data-dots>
+            <button type="button" class="slider-dot is-active" aria-label="Слайд 1" aria-pressed="true" data-slide-to="0"></button>
+            <button type="button" class="slider-dot" aria-label="Слайд 2" aria-pressed="false" data-slide-to="1"></button>
+            <button type="button" class="slider-dot" aria-label="Слайд 3" aria-pressed="false" data-slide-to="2"></button>
+            <button type="button" class="slider-dot" aria-label="Слайд 4" aria-pressed="false" data-slide-to="3"></button>
+            <button type="button" class="slider-dot" aria-label="Слайд 5" aria-pressed="false" data-slide-to="4"></button>
+          </div>
+          <div class="slider-arrows-group">
+            <button type="button" class="slider-arrow" aria-label="Предыдущий кадр" data-prev><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+            <button type="button" class="slider-arrow" aria-label="Следующий кадр" data-next><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-media-stage">
+        <div class="slider-track">
+          <article class="slide hero-slide is-active"
+            data-cat="Галерея работ · Архитектура света"
+            data-title="Свет, форма и характер"
+            data-desc="Петербургская фотостудия полного цикла: три интерьерных зала, импульсный парк Profoto D2 и журнальный постпродакшн."
+            data-cta-text="Заказать мероприятие"
+            data-cta-url="#booking">
+            <img src="../StudioKiss/assets/images/studio_interior_loft.jpg" alt="Зал «Контраст» — архитектура света">
+          </article>
+          <article class="slide hero-slide"
+            data-cat="Галерея работ · Свадьбы и Love Story"
+            data-title="Свадебная серия без шаблонов"
+            data-desc="Выстроенная композиция, живая эмоция и вневременная эстетика чёрно-белой и цветной фотографии в центре Санкт-Петербурга."
+            data-cta-text="Смотреть услуги"
+            data-cta-url="services.html">
+            <img src="../StudioKiss/assets/images/service_wedding.jpg" alt="Свадебная серия без шаблонов">
+          </article>
+          <article class="slide hero-slide"
+            data-cat="Галерея работ · Портреты"
+            data-title="Арт-портрет и редакционный кадр"
+            data-desc="Портретные сессии для прессы, основателей брендов, артистов и личных архивов с жёстким и мягким студийным светом."
+            data-cta-text="Записаться"
+            data-cta-url="#booking">
+            <img src="../StudioKiss/assets/images/service_portrait.jpg" alt="Арт-портрет и редакционный кадр">
+          </article>
+          <article class="slide hero-slide"
+            data-cat="Галерея работ · Коммерция"
+            data-title="Предметный продакшн для брендов"
+            data-desc="Парфюмерия, косметика, аксессуары и лукбуки: архитектурные тени, камень, металл и точная цветопередача под любые площадки."
+            data-cta-text="Коммерческие съёмки"
+            data-cta-url="services.html?cat=kommerciya">
+            <img src="../StudioKiss/assets/images/service_product.jpg" alt="Предметный продакшн для брендов">
+          </article>
+          <article class="slide hero-slide"
+            data-cat="Галерея работ · Интерьерные залы"
+            data-title="Зал «Моно»: цвет и циклорама"
+            data-desc="Угловая матовая циклорама, подвесы Aputure RGB и чистая геометрия пространства для клипов, кампейнов и лукбуков."
+            data-cta-text="Все залы студии"
+            data-cta-url="studios.html">
+            <img src="../StudioKiss/assets/images/studio_interior_neon.jpg" alt="Зал «Моно» — цвет и циклорама">
+          </article>
+        </div>
+        <div class="hero-coords">59.939° N, 30.354° E · ул. Некрасова, 39Б</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Быстрое меню -->
+  <section class="quick-menu-section" aria-label="Быстрое меню">
+    <div class="quick-menu-grid">
+      <a href="about.html" class="quick-menu-card">
+        <span class="qm-num">01</span>
+        <span class="qm-title">О нас</span>
+        <span class="qm-desc">Манифест, команда фотографов и история пространства</span>
+        <span class="qm-arrow" aria-hidden="true"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a href="services.html" class="quick-menu-card">
+        <span class="qm-num">02</span>
+        <span class="qm-title">Наши услуги</span>
+        <span class="qm-desc">Портреты, свадьбы, семейные архивы и бренд-съёмка</span>
+        <span class="qm-arrow" aria-hidden="true"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a href="contacts.html" class="quick-menu-card">
+        <span class="qm-num">03</span>
+        <span class="qm-title">Контакты</span>
+        <span class="qm-desc">м. Чернышевская, график, телефоны и реквизиты</span>
+        <span class="qm-arrow" aria-hidden="true"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Наши услуги -->
+  <section class="section section--paper" id="services">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow eyebrow--dark">01 / 03 · Форматы съёмок</span>
+          <h2>Наши услуги</h2>
+        </div>
+        <a href="services.html" class="link-arrow"><span>Все услуги с фильтром</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+
+      <div class="services-grid">
+        <article class="service-card">
+          <div class="service-card-top">
+            <span class="service-index">01</span>
+            <span class="service-badge">Портреты</span>
+          </div>
+          <div class="service-media">
+            <img src="../StudioKiss/assets/images/service_portrait.jpg" alt="Портрет и арт-съёмка" loading="lazy">
+          </div>
+          <div class="service-body">
+            <h3>Портрет и арт-съёмка</h3>
+            <div class="service-footer">
+              <span class="service-price">9 000 ₽</span>
+              <a href="services.html?cat=portrety" class="btn btn-dark btn-sm"><span>Подробнее</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="service-card">
+          <div class="service-card-top">
+            <span class="service-index">02</span>
+            <span class="service-badge">Свадьбы и Love Story</span>
+          </div>
+          <div class="service-media">
+            <img src="../StudioKiss/assets/images/service_wedding.jpg" alt="Свадебная серия в студии" loading="lazy">
+          </div>
+          <div class="service-body">
+            <h3>Свадебная серия в студии</h3>
+            <div class="service-footer">
+              <span class="service-price">18 000 ₽</span>
+              <a href="services.html?cat=svadby" class="btn btn-dark btn-sm"><span>Подробнее</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="service-card">
+          <div class="service-card-top">
+            <span class="service-index">03</span>
+            <span class="service-badge">Коммерция</span>
+          </div>
+          <div class="service-media">
+            <img src="../StudioKiss/assets/images/service_product.jpg" alt="Предметный и бренд-продакшн" loading="lazy">
+          </div>
+          <div class="service-body">
+            <h3>Предметный и бренд-продакшн</h3>
+            <div class="service-footer">
+              <span class="service-price">13 500 ₽</span>
+              <a href="services.html?cat=kommerciya" class="btn btn-dark btn-sm"><span>Подробнее</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Интерьерные студии -->
+  <section class="section section--dark" id="studios">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow eyebrow--light">02 / 03 · Пространства СПб</span>
+          <h2>Интерьерные студии</h2>
+        </div>
+        <a href="studios.html" class="link-arrow link-arrow--light"><span>Все залы подробно</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+
+      <div class="studio-slider" data-slider data-autoplay="6400">
+        <div class="slider-track">
+          <article class="slide studio-slide is-active">
+            <div class="studio-media">
+              <img src="../StudioKiss/assets/images/studio_interior_loft.jpg" alt="Зал «Контраст»" loading="lazy">
+              <span class="studio-tag-overlay">01 / 03</span>
+            </div>
+            <div class="studio-info">
+              <div>
+                <span class="eyebrow eyebrow--light">Зал 01 / 03 · Санкт-Петербург</span>
+                <h3>Зал «Контраст»</h3>
+                <p class="studio-desc">Южная сторона с панорамными окнами, бетонные плоскости, дубовый пол и графичная мебель. Подходит для портретов, editorial и свадебных сборов.</p>
+              </div>
+              <div class="studio-specs">
+                <div class="spec-cell">
+                  <span class="spec-label">Площадь</span>
+                  <span class="spec-value">92 м²</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Потолки</span>
+                  <span class="spec-value">4,6 м</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Свет</span>
+                  <span class="spec-value">Юг + Profoto D2</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Стоимость</span>
+                  <span class="spec-value spec-value--accent">3 100 ₽ / час</span>
+                </div>
+              </div>
+              <div class="studio-actions">
+                <a href="#booking" class="btn btn-primary btn-sm"><span>Забронировать зал</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <a href="studios.html" class="btn btn-ghost btn-sm">Техпаспорт</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="slide studio-slide">
+            <div class="studio-media">
+              <img src="../StudioKiss/assets/images/studio_interior_neon.jpg" alt="Зал «Моно»" loading="lazy">
+              <span class="studio-tag-overlay">02 / 03</span>
+            </div>
+            <div class="studio-info">
+              <div>
+                <span class="eyebrow eyebrow--light">Зал 02 / 03 · Санкт-Петербург</span>
+                <h3>Зал «Моно»</h3>
+                <p class="studio-desc">Угловая белая циклорама, система потолочного подвеса, постоянный LED-свет Aputure RGB и подиумы для коммерческих лукбуков и видеопродакшна.</p>
+              </div>
+              <div class="studio-specs">
+                <div class="spec-cell">
+                  <span class="spec-label">Площадь</span>
+                  <span class="spec-value">78 м²</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Потолки</span>
+                  <span class="spec-value">4,2 м</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Свет</span>
+                  <span class="spec-value">Циклорама + RGB</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Стоимость</span>
+                  <span class="spec-value spec-value--accent">2 700 ₽ / час</span>
+                </div>
+              </div>
+              <div class="studio-actions">
+                <a href="#booking" class="btn btn-primary btn-sm"><span>Забронировать зал</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <a href="studios.html" class="btn btn-ghost btn-sm">Техпаспорт</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="slide studio-slide">
+            <div class="studio-media">
+              <img src="../StudioKiss/assets/images/studio_interior_classic.jpg" alt="Зал «Воздух»" loading="lazy">
+              <span class="studio-tag-overlay">03 / 03</span>
+            </div>
+            <div class="studio-info">
+              <div>
+                <span class="eyebrow eyebrow--light">Зал 03 / 03 · Санкт-Петербург</span>
+                <h3>Зал «Воздух»</h3>
+                <p class="studio-desc">Просторный исторический зал с четырьмя арочными окнами, лепниной, ростовыми зеркалами и возможностью полного затемнения блэкаут-шторами.</p>
+              </div>
+              <div class="studio-specs">
+                <div class="spec-cell">
+                  <span class="spec-label">Площадь</span>
+                  <span class="spec-value">105 м²</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Потолки</span>
+                  <span class="spec-value">5,0 м</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Свет</span>
+                  <span class="spec-value">4 окна + фэшн-сет</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Стоимость</span>
+                  <span class="spec-value spec-value--accent">3 400 ₽ / час</span>
+                </div>
+              </div>
+              <div class="studio-actions">
+                <a href="#booking" class="btn btn-primary btn-sm"><span>Забронировать зал</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <a href="studios.html" class="btn btn-ghost btn-sm">Техпаспорт</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="studio-slider-bar">
+          <span class="slide-counter" data-slide-counter>01 / 03</span>
+          <div class="slider-bars" data-dots>
+            <button type="button" class="slider-dot is-active" aria-label="Зал 1" aria-pressed="true" data-slide-to="0"></button>
+            <button type="button" class="slider-dot" aria-label="Зал 2" aria-pressed="false" data-slide-to="1"></button>
+            <button type="button" class="slider-dot" aria-label="Зал 3" aria-pressed="false" data-slide-to="2"></button>
+          </div>
+          <div class="slider-arrows-group">
+            <button type="button" class="slider-arrow" aria-label="Предыдущий зал" data-prev><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+            <button type="button" class="slider-arrow" aria-label="Следующий зал" data-next><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Заказать мероприятие -->
+  <section class="section section--paper" id="booking">
+    <div class="container">
+      <div class="booking-frame">
+        <div class="booking-copy">
+          <div>
+            <span class="eyebrow eyebrow--dark">03 / 03 · Бронирование</span>
+            <h2>Заказать мероприятие</h2>
+            <p>Оставьте заявку на портрет, свадьбу, бренд-съёмку или почасовую аренду зала. Администратор перезвонит в течение 15 минут, закрепит дату и подготовит световые приборы к вашему приходу.</p>
+          </div>
+          <ul class="booking-perks">
+            <li>Гримёрная на 3 рабочих места включена</li>
+            <li>Парк Profoto D2 и постоянный свет Aputure RGB</li>
+            <li>Первые кадры с цветокоррекцией через 24 часа</li>
+            <li>Бесплатный перенос даты за 48 часов</li>
+          </ul>
+          <div class="booking-direct">
+            <a href="tel:+78126042815">+7 (812) 604-28-15</a>
+            <a href="mailto:desk@studiokiss.spb.ru">desk@studiokiss.spb.ru</a>
+          </div>
+        </div>
+
+        <form class="booking-form" data-booking-form>
+          <div class="form-row">
+            <label for="booking-event"><span>01</span> Мероприятие</label>
+            <select id="booking-event" name="event" required>
+              <option value="">Выберите формат мероприятия</option>
+              <option value="Портрет и арт-съёмка">Портрет и арт-съёмка</option>
+              <option value="Свадебная серия в студии">Свадебная серия в студии</option>
+              <option value="Семейный архив">Семейный архив</option>
+              <option value="Парная серия (Love Story)">Парная серия (Love Story)</option>
+              <option value="Предметный и бренд-продакшн">Предметный и бренд-продакшн</option>
+              <option value="Аренда зала (Контраст / Моно / Воздух)">Аренда зала (Контраст / Моно / Воздух)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="booking-fio"><span>02</span> ФИО</label>
+            <input type="text" id="booking-fio" name="fio" placeholder="Соколова Мария Андреевна" required>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="booking-phone"><span>03</span> Телефон</label>
+              <input type="tel" id="booking-phone" name="phone" placeholder="+7 (921) 000-00-00" required>
+            </div>
+            <div class="form-row">
+              <label for="booking-email"><span>04</span> Электронная почта</label>
+              <input type="email" id="booking-email" name="email" placeholder="maria@example.ru" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="booking-date"><span>05</span> Предполагаемая дата</label>
+            <input type="date" id="booking-date" name="event_date" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block"><span>Отправить заявку</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <div class="form-feedback" role="status" aria-live="polite" data-form-feedback></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-cell">
+        <a class="brand-logo brand-logo--light" href="index.html">
+          <span class="brand-mark" aria-hidden="true">SK</span>
+          <span class="brand-text">
+            <span class="brand-name">StudioKiss<sup>®</sup></span>
+            <span class="brand-tag">Санкт-Петербург</span>
+          </span>
+        </a>
+        <p class="footer-lead">Три архитектурных зала в центре Петербурга и команда продакшна для свадеб, портретов и брендов.</p>
+        <div class="social-links social-links--footer">
+          <a href="https://vk.com/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="ВКонтакте">VK</a>
+          <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Telegram">TG</a>
+          <a href="https://behance.net/" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="Behance">BE</a>
+        </div>
+      </div>
+      <div class="footer-cell">
+        <h3 class="footer-title">Навигация</h3>
+        <ul class="footer-menu">
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="about.html">О нас</a></li>
+          <li><a href="gallery.html">Галерея работ</a></li>
+          <li><a href="booking.html">Заказать мероприятие</a></li>
+          <li><a href="services.html">Наши услуги</a></li>
+          <li><a href="studios.html">Интерьерные студии</a></li>
+          <li><a href="contacts.html">Контакты</a></li>
+        </ul>
+      </div>
+      <div class="footer-cell">
+        <h3 class="footer-title">Контакты</h3>
+        <ul class="footer-contacts">
+          <li><a href="tel:+78126042815">+7 (812) 604-28-15</a></li>
+          <li><a href="mailto:desk@studiokiss.spb.ru">desk@studiokiss.spb.ru</a></li>
+          <li>г. Санкт-Петербург, ул. Некрасова, д. 39Б, м. Чернышевская</li>
+          <li>Ежедневно, 09:00–23:00</li>
+        </ul>
+      </div>
+      <div class="footer-cell">
+        <h3 class="footer-title">Реквизиты организации</h3>
+        <p class="footer-requisites">ООО «СтудиоКисс СПб» · ИНН 7842198340 · ОГРН 1247800051920</p>
+        <p class="footer-requisites">Р/с 40702810755000192841<br>Северо-Западный банк ПАО Сбербанк<br>г. Санкт-Петербург · БИК 044030653</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <span>&copy; 2026 ООО «СтудиоКисс СПб», все права защищены</span>
+      <a href="#top" class="back-to-top"><span>Наверх</span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<script src="../StudioKiss/assets/js/main.js"></script>
+</body>
+</html>

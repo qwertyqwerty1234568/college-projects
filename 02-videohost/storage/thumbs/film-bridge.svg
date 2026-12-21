@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <rect width="1280" height="720" fill="#F0E6E4"/>
+  <rect x="0" y="0" width="60" height="720" fill="#141414"/>
+  <rect x="1220" y="0" width="60" height="720" fill="#141414"/>
+  <rect x="18" y="28" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="104" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="180" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="256" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="332" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="408" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="484" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="560" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="18" y="636" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+
+  <rect x="1238" y="28" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="104" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="180" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="256" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="332" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="408" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="484" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="560" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+<rect x="1238" y="636" width="24" height="38" rx="4" fill="#F4F1EA" fill-opacity="0.92" stroke="#141414" stroke-opacity="0.18" stroke-width="1"/>
+
+  <rect x="82" y="26" width="1116" height="668" fill="none" stroke="#141414" stroke-opacity="0.24" stroke-width="2"/>
+  <line x1="82" y1="108" x2="1198" y2="108" stroke="#141414" stroke-opacity="0.2" stroke-width="2"/>
+  <line x1="82" y1="538" x2="1198" y2="538" stroke="#141414" stroke-opacity="0.2" stroke-width="2"/>
+
+  <g>
+    
+              <rect x="82" y="108" width="1116" height="430" fill="#291A19"/>
+              <g stroke="#F4F1EA" stroke-opacity="0.24" stroke-width="10" fill="none">
+                <line x1="82" y1="538" x2="620" y2="108"/>
+                <line x1="300" y1="538" x2="840" y2="108"/>
+                <line x1="560" y1="538" x2="1100" y2="108"/>
+                <line x1="820" y1="538" x2="1198" y2="236"/>
+                <line x1="82" y1="360" x2="1198" y2="360"/>
+                <line x1="82" y1="210" x2="1198" y2="210"/>
+              </g>
+              <g transform="rotate(-7 640 320)">
+                <rect x="120" y="268" width="1040" height="106" fill="#A82924" stroke="#F4F1EA" stroke-width="4"/>
+                <text x="640" y="336" font-family="Unbounded,sans-serif" font-size="42" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="3">ДОСТУП ОГРАНИЧЕН</text>
+              </g>
+            
+  </g>
+
+  <rect x="108" y="48" width="196" height="40" rx="3" fill="#A82924"/>
+  <text x="206" y="74" font-family="IBM Plex Mono,Consolas,monospace" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.6">ЗАБЛОКИРОВАНО</text>
+  <text x="330" y="75" font-family="IBM Plex Mono,Consolas,monospace" font-size="19" font-weight="600" fill="#141414" fill-opacity="0.72" letter-spacing="1">АРХИВ · МОДЕРАЦИЯ</text>
+  <text x="1168" y="77" font-family="IBM Plex Mono,Consolas,monospace" font-size="28" font-weight="700" fill="#A82924" text-anchor="end">№06</text>
+
+  <rect x="83" y="539" width="1114" height="154" fill="#F0E6E4" fill-opacity="0.94"/>
+  <text x="112" y="600" font-family="Unbounded,IBM Plex Sans,Segoe UI,sans-serif" font-size="40" font-weight="800" fill="#141414" letter-spacing="-0.6">Экстремальный спуск</text>
+  <text x="112" y="646" font-family="Unbounded,IBM Plex Sans,Segoe UI,sans-serif" font-size="34" font-weight="700" fill="#A82924" letter-spacing="-0.4">по закрытому мосту</text>
+  <text x="1168" y="668" font-family="IBM Plex Mono,Consolas,monospace" font-size="18" font-weight="500" fill="#141414" fill-opacity="0.68" text-anchor="end">ДЕНИС ЛЕБЕДЕВ · 06:48</text>
+  <g transform="translate(1148,142)" stroke="#141414" stroke-opacity="0.35" stroke-width="2" fill="none">
+    <circle r="16"/>
+    <line x1="-24" y1="0" x2="24" y2="0"/>
+    <line x1="0" y1="-24" x2="0" y2="24"/>
+  </g>
+</svg>

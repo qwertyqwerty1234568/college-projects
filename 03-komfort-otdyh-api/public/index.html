@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>КомфортОтдых · ops — Диспетчерская панель и REST API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="ops-shell">
+    <!-- Верхняя навигационная панель -->
+    <header class="ops-navbar">
+      <div class="ops-navbar-inner">
+        <div class="ops-brand" data-goto="dashboard" role="button" tabindex="0" aria-label="КомфортОтдых — на главную">
+          <div class="ops-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+            </svg>
+          </div>
+          <div class="ops-brand-text">
+            <span class="ops-brand-title">КомфортОтдых <span class="ops-brand-ops mono">ops</span></span>
+            <span class="ops-brand-meta">Диспетчерская и REST API v1.0</span>
+          </div>
+        </div>
+
+        <nav class="ops-nav" aria-label="Основная навигация" id="mainNav">
+          <button type="button" class="nav-tab active" data-section="dashboard">
+            <span class="tab-code mono">01</span>
+            <span>Сводка</span>
+          </button>
+          <button type="button" class="nav-tab" data-section="countries">
+            <span class="tab-code mono">02</span>
+            <span>Страны</span>
+          </button>
+          <button type="button" class="nav-tab" data-section="clients">
+            <span class="tab-code mono">03</span>
+            <span>Клиенты</span>
+          </button>
+          <button type="button" class="nav-tab" data-section="tours">
+            <span class="tab-code mono">04</span>
+            <span>Туры</span>
+          </button>
+          <button type="button" class="nav-tab" data-section="bookings">
+            <span class="tab-code mono">05</span>
+            <span>Бронирования</span>
+          </button>
+          <button type="button" class="nav-tab" data-section="tester">
+            <span class="tab-code mono">06</span>
+            <span>API-консоль</span>
+          </button>
+        </nav>
+
+        <div class="ops-nav-right">
+          <a class="spec-chip" href="/openapi.yaml" target="_blank" rel="noopener" title="OpenAPI 3.0.3">OpenAPI</a>
+          <a class="spec-chip" href="/postman_collection.json" download="komfort-otdyh-postman.json" title="Коллекция Postman v2.1">Postman</a>
+          <div class="telemetry-pill" id="healthPill" title="Статус подключения к API и SQLite">
+            <span class="telemetry-dot"></span>
+            <span class="telemetry-text">Подключение</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Контекстная полоса раздела -->
+    <div class="subbar">
+      <div class="subbar-inner">
+        <div class="subbar-left">
+          <span class="section-code-badge mono" id="sectionCode">ops-01</span>
+          <div class="subbar-titles">
+            <h1 class="page-title" id="pageTitle">Сводка</h1>
+            <p class="page-subtitle" id="pageSubtitle">Оперативная картина продаж, маршрутов и загрузки рейсов</p>
+          </div>
+        </div>
+        <div class="subbar-right">
+          <span class="clock-readout mono" id="opsClock">--:--:--</span>
+          <div class="subbar-actions" id="topbarActions"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Рабочая область -->
+    <main class="workspace">
+      <!-- 01. Сводка -->
+      <section id="section-dashboard" class="section active">
+        <div class="kpi-strip" id="kpiGrid" aria-label="Ключевые показатели"></div>
+
+        <div class="dashboard-split">
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Загрузка по направлениям</h2>
+              </div>
+              <span class="panel-meta mono">Бронирования · туры · выручка</span>
+            </div>
+            <div class="route-board" id="countriesChart"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Статусы бронирований</h2>
+              </div>
+              <span class="panel-meta mono">Распределение</span>
+            </div>
+            <div id="statusBreakdown"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>Последние бронирования</h2>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-goto="bookings">
+              <span>Открыть журнал</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/>
+                <path d="m12 5 7 7-7 7"/>
+              </svg>
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Рейс и код</th>
+                  <th>Клиент</th>
+                  <th>Программа и направление</th>
+                  <th class="text-right">Пассажиров</th>
+                  <th class="text-right">Сумма</th>
+                  <th>Статус</th>
+                  <th class="text-right">Оформлено</th>
+                </tr>
+              </thead>
+              <tbody id="recentBookingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. Страны -->
+      <section id="section-countries" class="section">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input type="search" class="input" id="countrySearch" placeholder="Поиск по стране, ISO или столице">
+              <select class="select" id="countryContinentFilter">
+                <option value="">Все регионы</option>
+                <option value="Европа">Европа</option>
+                <option value="Азия">Азия</option>
+                <option value="Африка">Африка</option>
+                <option value="Северная Америка">Северная Америка</option>
+                <option value="Южная Америка">Южная Америка</option>
+                <option value="Океания">Океания</option>
+              </select>
+              <select class="select" id="countryVisaFilter">
+                <option value="">Визовый режим: любой</option>
+                <option value="0">Без визы</option>
+                <option value="1">Требуется виза</option>
+              </select>
+            </div>
+            <div class="toolbar-meta mono" id="countriesMeta">0 записей</div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ISO</th>
+                  <th>Направление</th>
+                  <th>Регион</th>
+                  <th>Столица</th>
+                  <th>Валюта</th>
+                  <th>Виза</th>
+                  <th class="text-right">Туров</th>
+                  <th class="text-right">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="countriesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03. Клиенты -->
+      <section id="section-clients" class="section">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input type="search" class="input" id="clientSearch" placeholder="Поиск по ФИО, email, телефону или паспорту">
+              <input type="text" class="input input-sm" id="clientCityFilter" placeholder="Город">
+            </div>
+            <div class="toolbar-meta mono" id="clientsMeta">0 записей</div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Код</th>
+                  <th>Пассажир</th>
+                  <th>Контакты</th>
+                  <th>Паспорт</th>
+                  <th>Город вылета</th>
+                  <th class="text-right">Броней</th>
+                  <th class="text-right">Оборот</th>
+                  <th class="text-right">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="clientsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04. Туры -->
+      <section id="section-tours" class="section">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <input type="search" class="input" id="tourSearch" placeholder="Поиск по названию, отелю или стране">
+              <select class="select" id="tourCountryFilter">
+                <option value="">Все страны</option>
+              </select>
+              <select class="select" id="tourStatusFilter">
+                <option value="">Все статусы</option>
+                <option value="active">Активный</option>
+                <option value="sold_out">Мест нет</option>
+                <option value="draft">Черновик</option>
+                <option value="archived">Архив</option>
+              </select>
+              <input type="number" class="input input-xs mono" id="tourMinPrice" placeholder="От ₽">
+              <input type="number" class="input input-xs mono" id="tourMaxPrice" placeholder="До ₽">
+            </div>
+            <div class="toolbar-meta mono" id="toursMeta">0 записей</div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Код и программа</th>
+                  <th>Страна</th>
+                  <th>Даты и срок</th>
+                  <th>Отель</th>
+                  <th class="text-right">Тариф</th>
+                  <th>Загрузка мест</th>
+                  <th>Статус</th>
+                  <th class="text-right">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="toursTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05. Бронирования -->
+      <section id="section-bookings" class="section">
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <select class="select" id="bookingStatusFilter">
+                <option value="">Все статусы</option>
+                <option value="pending">Ожидает</option>
+                <option value="confirmed">Подтверждено</option>
+                <option value="paid">Оплачено</option>
+                <option value="cancelled">Отменено</option>
+              </select>
+              <select class="select" id="bookingTourFilter">
+                <option value="">Все туры</option>
+              </select>
+            </div>
+            <div class="toolbar-meta mono" id="bookingsMeta">0 записей</div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>PNR</th>
+                  <th>Клиент</th>
+                  <th>Тур и маршрут</th>
+                  <th class="text-right">Чел.</th>
+                  <th class="text-right">Итого</th>
+                  <th>Статус</th>
+                  <th class="text-right">Дата</th>
+                  <th class="text-right">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06. API-консоль -->
+      <section id="section-tester" class="section">
+        <div class="console-grid">
+          <aside class="panel console-tree-panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Эндпоинты</h2>
+              </div>
+              <span class="panel-meta mono" id="endpointCount">27</span>
+            </div>
+            <div class="endpoint-tree" id="endpointList"></div>
+          </aside>
+
+          <div class="console-right">
+            <div class="panel console-builder">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <h2>Конструктор запроса</h2>
+                </div>
+                <span class="panel-meta" id="testerDesc">Выберите маршрут слева или введите URL</span>
+              </div>
+
+              <div class="request-bar">
+                <select class="select method-select mono" id="testerMethod" aria-label="HTTP-метод">
+                  <option value="GET">GET</option>
+                  <option value="POST">POST</option>
+                  <option value="PUT">PUT</option>
+                  <option value="PATCH">PATCH</option>
+                  <option value="DELETE">DELETE</option>
+                </select>
+                <input type="text" class="input mono request-url" id="testerUrl" value="/api/stats" placeholder="/api/...">
+                <button type="button" class="btn btn-primary" id="testerSendBtn">
+                  <span>Выполнить</span>
+                </button>
+              </div>
+
+              <div class="request-body-wrap" id="testerBodyWrap">
+                <div class="request-body-head">
+                  <label for="testerBody">Тело запроса (<span class="mono">application/json</span>)</label>
+                  <button type="button" class="btn btn-ghost btn-xs" id="testerFormatBtn">Форматировать</button>
+                </div>
+                <textarea id="testerBody" class="textarea mono payload-editor" rows="8" spellcheck="false" placeholder='{"name": "Исландия", "code": "IS"}'></textarea>
+              </div>
+            </div>
+
+            <!-- Область ответа API -->
+            <div class="terminal-panel">
+              <div class="terminal-bar">
+                <div class="terminal-meta">
+                  <span class="terminal-dots" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </span>
+                  <span class="terminal-label">Ответ</span>
+                  <span class="http-badge neutral mono" id="testerStatus">Ожидание</span>
+                  <span class="terminal-stat mono" id="testerLatency">— ms</span>
+                  <span class="terminal-stat mono" id="testerSize">— B</span>
+                </div>
+                <button type="button" class="btn-terminal-copy" id="testerCopyBtn">Копировать JSON</button>
+              </div>
+              <pre class="terminal-output mono" id="testerResponse"><span class="tok-comment">// Нажмите «Выполнить», чтобы отправить запрос к локальному REST API</span></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="ops-footer">
+      <div class="ops-footer-inner">
+        <span class="mono">КомфортОтдых · ops · REST API v1.0 · SQLite / MySQL 8</span>
+        <span>
+          <a href="/openapi.yaml" target="_blank" rel="noopener">openapi.yaml</a>
+          <span class="sep">|</span>
+          <a href="/postman_collection.json" download="komfort-otdyh-postman.json">postman_collection.json</a>
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Модальное окно -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-tag mono" id="modalTag">Форма</span>
+          <h3 id="modalTitle">Заголовок</h3>
+        </div>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Уведомления -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+@page
+@model SoundVault.Web.Pages.Showcase.BookmarksModel
+@{
+    ViewData["Title"] = "Избранное";
+}
+
+<div class="sv-page-head">
+    <div>
+        <h1 class="sv-page-title">Избранные инструменты</h1>
+        <p class="sv-page-sub">Сохранённые гитары, синтезаторы и винил для быстрого заказа</p>
+    </div>
+    <a href="/" class="sv-btn sv-btn-outline sv-btn-sm">Вернуться на витрину</a>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="sv-card sv-card-pad" style="text-align:center; padding:48px 20px;">
+        <h3 style="margin-bottom:8px;">Список избранного пуст</h3>
+        <p style="color:var(--ink-muted); margin-bottom:18px;">Нажмите на сердечко на карточке любого инструмента, чтобы сохранить его здесь.</p>
+        <a href="/" class="sv-btn sv-btn-primary">Перейти к каталогу</a>
+    </div>
+}
+else
+{
+    <div class="sv-gear-grid">
+        @foreach (var item in Model.Items)
+        {
+            <article class="sv-gear-card">
+                <div class="sv-gear-media">
+                    <a href="/Showcase/Item/@item.Id" style="display:contents;">
+                        <img src="@item.ArtworkPath" alt="@item.Title" loading="lazy" decoding="async" />
+                    </a>
+                    <div class="sv-gear-float-actions">
+                        <button type="button" class="sv-icon-circle is-fav" data-bookmark-id="@item.Id"
+                                onclick="toggleBookmark(this, @item.Id).then(() => location.reload())" title="Убрать">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+                <div class="sv-gear-body">
+                    <div class="sv-gear-meta">
+                        <span class="sv-gear-meta-text">@item.Maker · @item.Section</span>
+                    </div>
+                    <a href="/Showcase/Item/@item.Id" class="sv-gear-title">@item.Title</a>
+                    <div class="sv-gear-foot">
+                        <div class="sv-gear-price-stack">
+                            <div class="sv-price sv-gear-price-cur" style="color:@(item.HasClearanceDiscount ? "var(--terracotta)" : "var(--ink)");">
+                                @item.FinalPrice.ToString("N0") ₽
+                            </div>
+                        </div>
+                        @if (item.IsSoldOut)
+                        {
+                            <button type="button" class="sv-btn sv-btn-outline sv-btn-sm" onclick="openWaitlistModal(@item.Id)">Оповестить</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="sv-btn sv-btn-primary sv-btn-sm" onclick="addToBag(@item.Id, 1)">В корзину</button>
+                        }
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

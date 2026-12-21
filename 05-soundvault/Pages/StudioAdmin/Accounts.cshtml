@@ -1,0 +1,104 @@
+@page
+@model SoundVault.Web.Pages.StudioAdmin.AccountsModel
+@{
+    ViewData["Title"] = "Аккаунты и роли";
+    var curRole = string.IsNullOrWhiteSpace(Model.Role) ? "Все" : Model.Role;
+}
+
+<partial name="_StudioNav" />
+
+<div class="sv-toolbar">
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <a href="/StudioAdmin/Accounts" class="sv-chip @(curRole == "Все" ? "active" : "")">Все</a>
+        @foreach (var r in VaultRoles.All)
+        {
+            <a href="/StudioAdmin/Accounts?role=@r" class="sv-chip @(curRole == r ? "active" : "")">@VaultRoles.ToDisplayName(r)</a>
+        }
+    </div>
+
+    <form method="get" style="display:flex; gap:6px;">
+        <input type="hidden" name="role" value="@Model.Role" />
+        <input type="search" name="search" value="@Model.Search" class="sv-input" style="width:200px; padding:6px 10px;" placeholder="Имя, Email, телефон..." />
+        <button type="submit" class="sv-btn sv-btn-outline sv-btn-sm">Найти</button>
+    </form>
+</div>
+
+<div class="sv-card sv-card-pad sv-table-wrap">
+    <table class="sv-table">
+        <thead>
+            <tr>
+                <th>Пользователь</th>
+                <th>Телефон</th>
+                <th>Заказы / Оборот</th>
+                <th>Роль</th>
+                <th>Удаление</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Accounts.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" style="text-align:center; padding:28px; color:var(--ink-muted);">Аккаунты по запросу не найдены.</td>
+                </tr>
+            }
+            @foreach (var acc in Model.Accounts)
+            {
+                int cnt = Model.OrderCounts.GetValueOrDefault(acc.AccountId);
+                decimal sum = Model.OrderTotals.GetValueOrDefault(acc.AccountId);
+                <tr>
+                    <td>
+                        <strong>@acc.DisplayName</strong>
+                        <div class="sv-mono" style="font-size:0.76rem; color:var(--ink-muted);">@acc.Email</div>
+                    </td>
+                    <td>@acc.PhoneNumber</td>
+                    <td>@cnt шт. • <span class="sv-mono">@sum.ToString("N0") ₽</span></td>
+                    <td>
+                        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                            <form method="post" asp-page-handler="ChangeRole">
+                                <input type="hidden" name="accountId" value="@acc.AccountId" />
+                                <select name="role" class="sv-select" style="padding:5px 8px; width:auto;" onchange="this.form.submit()">
+                                    @foreach (var r in VaultRoles.All)
+                                    {
+                                        <option value="@r" selected="@(acc.AccessRole == r)">@VaultRoles.ToDisplayName(r)</option>
+                                    }
+                                </select>
+                            </form>
+                            @if (acc.AccountId != Model.CurrentDirectorId)
+                            {
+                                @if (acc.AccessRole == VaultRoles.Member)
+                                {
+                                    <form method="post" asp-page-handler="ChangeRole">
+                                        <input type="hidden" name="accountId" value="@acc.AccountId" />
+                                        <input type="hidden" name="role" value="@VaultRoles.Curator" />
+                                        <button type="submit" class="sv-btn sv-btn-outline sv-btn-sm" title="Назначить роль модератора">+ Модератор</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="ChangeRole">
+                                        <input type="hidden" name="accountId" value="@acc.AccountId" />
+                                        <input type="hidden" name="role" value="@VaultRoles.Member" />
+                                        <button type="submit" class="sv-btn sv-btn-outline sv-btn-sm" title="Снять служебную роль до клиента">Снять роль</button>
+                                    </form>
+                                }
+                            }
+                        </div>
+                    </td>
+                    <td>
+                        @if (acc.AccountId != Model.CurrentDirectorId)
+                        {
+                            <form method="post" asp-page-handler="Delete" onsubmit="return confirmFormSubmit(event, this, 'Удалить аккаунт?', 'Пользователь потеряет доступ к кабинету.')">
+                                <input type="hidden" name="accountId" value="@acc.AccountId" />
+                                <button type="submit" class="sv-btn sv-btn-danger-outline sv-btn-sm">Удалить</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span style="font-size:0.78rem; color:var(--ink-muted);">Текущий профиль</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

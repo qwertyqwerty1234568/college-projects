@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 400" fill="none">
+  <defs>
+    <linearGradient id="ddBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3E4D63"/>
+      <stop offset="100%" stop-color="#222C3B"/>
+    </linearGradient>
+  </defs>
+  <!-- Pedal Enclosure -->
+  <rect x="44" y="28" width="252" height="344" rx="16" fill="url(#ddBody)" stroke="#171E28" stroke-width="3"/>
+  <!-- Top Display -->
+  <rect x="86" y="54" width="168" height="44" rx="6" fill="#12161C" stroke="#52647D" stroke-width="1.5"/>
+  <text x="170" y="84" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="24" fill="#F87171">128</text>
+  <!-- Upper Knobs -->
+  <g fill="#1B1F24" stroke="#9CA3AF" stroke-width="1.5">
+    <circle cx="96" cy="140" r="18"/><circle cx="170" cy="140" r="18"/><circle cx="244" cy="140" r="18"/>
+    <circle cx="96" cy="204" r="18"/><circle cx="170" cy="204" r="18"/><circle cx="244" cy="204" r="18"/>
+  </g>
+  <!-- Knob Pointers -->
+  <g stroke="#F3F4F6" stroke-width="2" stroke-linecap="round">
+    <line x1="96" y1="140" x2="96" y2="125"/><line x1="170" y1="140" x2="181" y2="129"/>
+    <line x1="244" y1="140" x2="244" y2="125"/><line x1="96" y1="204" x2="85" y2="193"/>
+    <line x1="170" y1="204" x2="170" y2="189"/><line x1="244" y1="204" x2="256" y2="196"/>
+  </g>
+  <!-- LEDs -->
+  <circle cx="106" cy="264" r="4.5" fill="#EF4444"/>
+  <circle cx="234" cy="264" r="4.5" fill="#22C55E"/>
+  <!-- Footswitches -->
+  <rect x="64" y="286" width="96" height="68" rx="10" fill="#1B212A" stroke="#475569" stroke-width="2"/>
+  <rect x="180" y="286" width="96" height="68" rx="10" fill="#1B212A" stroke="#475569" stroke-width="2"/>
+  <circle cx="112" cy="320" r="12" fill="#94A3B8"/>
+  <circle cx="228" cy="320" r="12" fill="#94A3B8"/>
+</svg>

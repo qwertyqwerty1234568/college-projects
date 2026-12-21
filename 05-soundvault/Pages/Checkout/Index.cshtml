@@ -1,0 +1,182 @@
+@page
+@model SoundVault.Web.Pages.Checkout.IndexModel
+@{
+    ViewData["Title"] = "Оформление заказа";
+    var bag = Model.BagSummary;
+}
+
+<h1 class="sv-page-title" style="margin-bottom:20px;">Оформление заказа</h1>
+
+<div class="sv-split-main">
+    <form method="post" class="sv-card sv-card-pad" novalidate data-sv-validate>
+        <div asp-validation-summary="ModelOnly" class="sv-validation-box"></div>
+
+        <h3 style="font-size:1.18rem; margin-bottom:14px;">1. Данные получателя</h3>
+        <div class="sv-grid-2" style="margin-bottom:20px;">
+            <div class="sv-field" style="margin-bottom:0;">
+                <label class="sv-field-label" asp-for="Input.RecipientName">Имя и фамилия</label>
+                <input asp-for="Input.RecipientName" class="sv-input" placeholder="Иван Петров" />
+                <span asp-validation-for="Input.RecipientName" class="sv-field-error"></span>
+            </div>
+            <div class="sv-field" style="margin-bottom:0;">
+                <label class="sv-field-label" asp-for="Input.RecipientPhone">Телефон</label>
+                <input asp-for="Input.RecipientPhone" class="sv-input" type="tel" data-phone-ru placeholder="+7 (999) 123-45-67" />
+                <span asp-validation-for="Input.RecipientPhone" class="sv-field-error"></span>
+            </div>
+        </div>
+
+        <h3 style="font-size:1.18rem; margin-bottom:14px;">2. Способ получения</h3>
+        <div class="sv-grid-2" style="margin-bottom:16px;">
+            <label class="sv-radio-card">
+                <input type="radio" asp-for="Input.DeliveryOption" value="@ShippingOption.Courier" onchange="toggleDeliveryAddr()" />
+                <div>
+                    <strong style="display:block; margin-bottom:3px;">@ShippingOption.Courier</strong>
+                    <div style="font-size:0.88rem; color:var(--ink-muted);">Бесплатно от @ShippingOption.FreeCourierThreshold.ToString("N0") ₽, иначе @ShippingOption.CourierTariff.ToString("N0") ₽</div>
+                </div>
+            </label>
+            <label class="sv-radio-card">
+                <input type="radio" asp-for="Input.DeliveryOption" value="@ShippingOption.ShowroomPickup" onchange="toggleDeliveryAddr()" />
+                <div>
+                    <strong style="display:block; margin-bottom:3px;">@ShippingOption.ShowroomPickup</strong>
+                    <div style="font-size:0.88rem; color:var(--ink-muted);">Бесплатно • Москва, ул. Покровка, 28</div>
+                </div>
+            </label>
+        </div>
+
+        <div id="svAddrRow" class="sv-field" style="margin-bottom:20px;">
+            <label class="sv-field-label" asp-for="Input.DestinationAddress">Адрес доставки</label>
+            <input asp-for="Input.DestinationAddress" id="svAddrInput" class="sv-input" placeholder="Город, улица, дом, квартира" />
+            <span asp-validation-for="Input.DestinationAddress" class="sv-field-error"></span>
+        </div>
+
+        <h3 style="font-size:1.18rem; margin-bottom:14px;">3. Способ оплаты</h3>
+        <div class="sv-grid-3" style="margin-bottom:20px;">
+            <label class="sv-radio-card" style="align-items:center;">
+                <input type="radio" asp-for="Input.PaymentOption" value="Банковская карта онлайн" style="margin-top:0;" />
+                <strong>Картой онлайн</strong>
+            </label>
+            <label class="sv-radio-card" style="align-items:center;">
+                <input type="radio" asp-for="Input.PaymentOption" value="СБП (по QR-коду)" style="margin-top:0;" />
+                <strong>СБП по QR</strong>
+            </label>
+            <label class="sv-radio-card" style="align-items:center;">
+                <input type="radio" asp-for="Input.PaymentOption" value="Наличными или картой курьеру" style="margin-top:0;" />
+                <strong>При получении</strong>
+            </label>
+        </div>
+
+        <div class="sv-grid-2" style="margin-bottom:20px;">
+            <div class="sv-field" style="margin-bottom:0;">
+                <label class="sv-field-label" asp-for="Input.VoucherCode">Промокод (если есть)</label>
+                <input asp-for="Input.VoucherCode" id="svCheckoutVoucher" class="sv-input sv-mono" placeholder="VINYL10 / STUDIO15" oninput="recalcCheckoutSummary()" />
+                <span asp-validation-for="Input.VoucherCode" class="sv-field-error"></span>
+            </div>
+            <div class="sv-field" style="margin-bottom:0;">
+                <label class="sv-field-label" asp-for="Input.BuyerNote">Комментарий курьеру или мастеру</label>
+                <input asp-for="Input.BuyerNote" class="sv-input" placeholder="Например: проверить строй гитары" />
+                <span asp-validation-for="Input.BuyerNote" class="sv-field-error"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="sv-btn sv-btn-primary sv-btn-lg" style="width:100%;">
+            Подтвердить заказ
+        </button>
+    </form>
+
+    <aside class="sv-card sv-card-pad">
+        <h3 style="font-size:1.18rem; margin-bottom:14px;">Состав заказа</h3>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+            @foreach (var l in bag.Lines)
+            {
+                <div style="display:flex; justify-content:space-between; gap:10px; font-size:0.94rem;">
+                    <span>@l.Title × @l.Quantity</span>
+                    <strong class="sv-price">@l.LineTotal.ToString("N0") ₽</strong>
+                </div>
+            }
+        </div>
+        <div style="border-top:1px solid var(--line); padding-top:12px; display:flex; flex-direction:column; gap:8px; font-size:0.94rem;">
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--ink-muted);">Товары:</span>
+                <strong class="sv-price">@bag.MerchandiseSum.ToString("N0") ₽</strong>
+            </div>
+            <div id="svChkDiscountRow" style="display:none; justify-content:space-between; color:var(--olive);">
+                <span>Скидка по промокоду:</span>
+                <strong id="svChkDiscount" class="sv-price">−0 ₽</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--ink-muted);">Доставка:</span>
+                <strong id="svChkShipping" class="sv-price">@(bag.CourierFee == 0 ? "Бесплатно" : $"{bag.CourierFee:N0} ₽")</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.22rem; border-top:1px solid var(--line); padding-top:10px;">
+                <span>Итого к оплате:</span>
+                <span id="svChkTotal" class="sv-price" style="color:var(--olive);">@((bag.MerchandiseSum + bag.CourierFee).ToString("N0")) ₽</span>
+            </div>
+        </div>
+        <p style="font-size:0.86rem; color:var(--ink-muted); margin:12px 0 0;">
+            Доступные промокоды: @string.Join(", ", Model.Vouchers.Select(v => v.Code)).
+        </p>
+    </aside>
+</div>
+
+@section Scripts {
+    <script>
+        const checkoutSubtotal = @bag.MerchandiseSum.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        const freeCourierLimit = @ShippingOption.FreeCourierThreshold.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        const courierTariff = @ShippingOption.CourierTariff.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        const voucherTable = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Vouchers));
+        const pickupAddress = 'Шоурум SoundVault: Москва, ул. Покровка, 28, стр. 2';
+        let savedCourierAddress = '';
+
+        function toggleDeliveryAddr() {
+            const pickup = document.querySelector('input[name="Input.DeliveryOption"][value="@ShippingOption.ShowroomPickup"]')?.checked;
+            const addr = document.getElementById('svAddrInput');
+            if (addr) {
+                if (pickup) {
+                    if (addr.value && addr.value !== pickupAddress) savedCourierAddress = addr.value;
+                    addr.value = pickupAddress;
+                } else if (addr.value === pickupAddress) {
+                    addr.value = savedCourierAddress;
+                }
+            }
+            recalcCheckoutSummary();
+        }
+
+        function recalcCheckoutSummary() {
+            const pickup = document.querySelector('input[name="Input.DeliveryOption"][value="@ShippingOption.ShowroomPickup"]')?.checked;
+            const code = (document.getElementById('svCheckoutVoucher')?.value || '').trim().toUpperCase();
+            const v = voucherTable.find(x => (x.Code || x.code || '').toUpperCase() === code);
+
+            let discount = 0;
+            let freeShip = false;
+            if (v) {
+                const minSpend = v.MinimumSpend ?? v.minimumSpend ?? 0;
+                const pct = v.PercentOff ?? v.percentOff ?? 0;
+                const grantsFree = v.GrantsFreeDelivery ?? v.grantsFreeDelivery ?? false;
+                if (checkoutSubtotal >= minSpend) {
+                    if (pct > 0) discount = Math.round(checkoutSubtotal * pct / 100);
+                    freeShip = !!grantsFree;
+                }
+            }
+
+            const afterDiscount = Math.max(0, checkoutSubtotal - discount);
+            const fee = (pickup || freeShip || afterDiscount >= freeCourierLimit) ? 0 : courierTariff;
+            const grandTotal = afterDiscount + fee;
+
+            const dRow = document.getElementById('svChkDiscountRow');
+            const dEl = document.getElementById('svChkDiscount');
+            const sEl = document.getElementById('svChkShipping');
+            const tEl = document.getElementById('svChkTotal');
+
+            if (dRow && dEl) {
+                dRow.style.display = discount > 0 ? 'flex' : 'none';
+                dEl.textContent = '−' + formatRub(discount);
+            }
+            if (sEl) sEl.textContent = fee === 0 ? 'Бесплатно' : formatRub(fee);
+            if (tEl) tEl.textContent = formatRub(grandTotal);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            toggleDeliveryAddr();
+        });
+    </script>
+}

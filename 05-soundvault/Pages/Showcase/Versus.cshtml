@@ -1,0 +1,326 @@
+@page
+@model SoundVault.Web.Pages.Showcase.VersusModel
+@using System.Globalization
+@using SoundVault.Web.Application
+@{
+    ViewData["Title"] = "Сравнение моделей";
+    var activeGroup = Model.ActiveGroup;
+    var items = activeGroup?.Items ?? [];
+    var activeType = activeGroup?.GearType ?? "";
+    var suggestions = activeGroup?.CompatibleSuggestions ?? [];
+
+    var specKeys = activeGroup != null
+        ? CatalogService.GetOrderedSpecKeys(activeType, items)
+        : [];
+
+    decimal minFinalPrice = items.Count > 1 ? items.Min(x => x.FinalPrice) : -1m;
+    bool hasPriceDiff = items.Count > 1 && items.Select(x => x.FinalPrice).Distinct().Count() > 1;
+
+    double maxStars = items.Any(x => x.ReviewsTotal > 0) ? items.Max(x => x.AverageStars) : 0;
+    bool hasRatingDiff = items.Count > 1 && items.Select(x => x.ReviewsTotal > 0 ? x.AverageStars.ToString("0.0", CultureInfo.InvariantCulture) : "none").Distinct().Count() > 1;
+
+    int matchCount = 0;
+    int diffCount = 0;
+    bool CheckDiff(IEnumerable<string> semanticValues)
+    {
+        if (items.Count < 2) return false;
+        bool diff = semanticValues.Select(v => v.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1;
+        if (diff) diffCount++; else matchCount++;
+        return diff;
+    }
+
+    bool priceRowDiff = CheckDiff(items.Select(p => p.FinalPrice.ToString("0.##", CultureInfo.InvariantCulture)));
+    bool makerRowDiff = CheckDiff(items.Select(p => p.Maker));
+    bool countryRowDiff = CheckDiff(items.Select(p => string.IsNullOrWhiteSpace(p.OriginCountry) ? "—" : p.OriginCountry));
+    bool yearRowDiff = CheckDiff(items.Select(p => p.ReleaseYear.ToString()));
+    bool usageRowDiff = CheckDiff(items.Select(p => string.IsNullOrWhiteSpace(p.UsageContext) ? "—" : p.UsageContext));
+    bool ratingRowDiff = CheckDiff(items.Select(p => p.ReviewsTotal > 0 ? p.AverageStars.ToString("0.0", CultureInfo.InvariantCulture) : "none"));
+    bool stockRowDiff = CheckDiff(items.Select(p => p.IsSoldOut ? "out" : "in"));
+    bool warrantyRowDiff = CheckDiff(items.Select(p => p.WarrantyMonths.ToString()));
+
+    var specDiffMap = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+    foreach (var key in specKeys)
+    {
+        specDiffMap[key] = CheckDiff(items.Select(p => p.TechSpecs.TryGetValue(key, out var v) ? v : "—"));
+    }
+}
+
+<div class="sv-page-head">
+    <div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <h1 class="sv-page-title">Сравнение характеристик</h1>
+            @if (!string.IsNullOrEmpty(activeType))
+            {
+                <span class="sv-badge sv-badge-olive">@activeType · @items.Count из 4</span>
+            }
+        </div>
+        <p class="sv-page-sub">
+            Сравнение строго внутри одного типа оборудования — характеристики выровнены 1:1
+        </p>
+    </div>
+
+    @if (Model.Groups.Count > 0)
+    {
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            @if (!string.IsNullOrEmpty(activeType))
+            {
+                <a href="/?gearType=@Uri.EscapeDataString(activeType)" class="sv-btn sv-btn-outline sv-btn-sm">
+                    Все «@activeType» →
+                </a>
+                <form method="post" asp-page-handler="ClearGroup">
+                    <input type="hidden" name="gearType" value="@activeType" />
+                    <button type="submit" class="sv-btn sv-btn-outline sv-btn-sm">Очистить группу</button>
+                </form>
+            }
+            <form method="post" asp-page-handler="ClearAll">
+                <button type="submit" class="sv-btn sv-btn-danger-outline sv-btn-sm">Очистить всё</button>
+            </form>
+        </div>
+    }
+</div>
+
+@if (Model.Groups.Count > 0)
+{
+    <div class="sv-versus-tabs-bar" role="tablist" aria-label="Группы сравнения по типу товара">
+        @foreach (var grp in Model.Groups)
+        {
+            bool isActive = grp.GearType.Equals(activeType, StringComparison.OrdinalIgnoreCase);
+            <a href="/Showcase/Versus?group=@Uri.EscapeDataString(grp.GearType)"
+               class="sv-chip @(isActive ? "active" : "")"
+               role="tab"
+               aria-selected="@(isActive ? "true" : "false")">
+                @grp.GearType <span class="sv-chip-count">@grp.Items.Count/4</span>
+            </a>
+        }
+    </div>
+}
+
+@if (items.Count == 0)
+{
+    <div class="sv-card sv-card-pad" style="text-align:center; padding:44px 20px;">
+        <h3 style="margin-bottom:8px;">Список сравнения пуст</h3>
+        <p style="color:var(--ink-muted); margin-bottom:18px; max-width:520px; margin-left:auto; margin-right:auto;">
+            Выберите категорию на витрине и добавьте до 4 однотипных моделей в каждую группу (гитары, мониторы, наушники, синтезаторы и др.).
+        </p>
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
+            <a href="/?gearType=@Uri.EscapeDataString("Электрогитары")" class="sv-chip">Электрогитары</a>
+            <a href="/?gearType=@Uri.EscapeDataString("Студийные мониторы")" class="sv-chip">Студийные мониторы</a>
+            <a href="/?gearType=@Uri.EscapeDataString("Наушники")" class="sv-chip">Наушники</a>
+            <a href="/?gearType=@Uri.EscapeDataString("Синтезаторы")" class="sv-chip">Синтезаторы</a>
+            <a href="/?gearType=@Uri.EscapeDataString("Микрофоны")" class="sv-chip">Микрофоны</a>
+        </div>
+        <a href="/" class="sv-btn sv-btn-primary">Перейти на витрину</a>
+    </div>
+}
+else
+{
+    if (items.Count == 1)
+    {
+        <div class="sv-alert-banner ok" style="margin-bottom:16px;">
+            <span>Выбрана 1 модель типа «@activeType». Добавьте ещё 1–3 совместимые позиции ниже или на витрине для сравнения.</span>
+            <a href="/?gearType=@Uri.EscapeDataString(activeType)" class="sv-btn sv-btn-outline sv-btn-sm">Подобрать на витрине</a>
+        </div>
+    }
+    else
+    {
+        <div class="sv-versus-controls">
+            <label class="sv-versus-diff-toggle">
+                <input type="checkbox" id="svHighlightDiffToggle" onchange="toggleVersusHighlight(this.checked)" />
+                <span>Подсветить различия</span>
+            </label>
+            <div class="sv-versus-counters" id="svVersusCounters">
+                <span class="sv-badge sv-badge-neutral">Совпадает: <strong>@matchCount</strong></span>
+                <span class="sv-badge sv-badge-ochre">Отличается: <strong>@diffCount</strong></span>
+            </div>
+        </div>
+    }
+
+    <div class="sv-card sv-card-pad sv-table-wrap" style="margin-bottom:24px;">
+        <table class="sv-table" id="svVersusTable">
+            <thead>
+                <tr>
+                    <th style="min-width:190px;">Параметр</th>
+                    @foreach (var p in items)
+                    {
+                        bool isLowestPrice = hasPriceDiff && minFinalPrice > 0 && p.FinalPrice == minFinalPrice;
+                        bool isTopRated = hasRatingDiff && maxStars > 0 && p.ReviewsTotal > 0 && Math.Abs(p.AverageStars - maxStars) < 0.01;
+                        <th style="min-width:220px; text-transform:none; vertical-align:top;">
+                            <div style="display:flex; flex-direction:column; gap:8px; height:100%;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                                    <span style="font-size:0.84rem; color:var(--ink-muted);">@p.Maker · @p.ReleaseYear</span>
+                                    <div style="display:flex; align-items:center; gap:4px; margin-left:auto;">
+                                        @if (isLowestPrice)
+                                        {
+                                            <span class="sv-badge sv-badge-olive">Лучшая цена</span>
+                                        }
+                                        @if (isTopRated)
+                                        {
+                                            <span class="sv-badge sv-badge-ochre">Топ рейтинг</span>
+                                        }
+                                        <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm"
+                                                onclick="toggleVersus(this, @p.Id).then(() => location.href='/Showcase/Versus?group=@Uri.EscapeDataString(activeType)')" title="Убрать из сравнения">✕</button>
+                                    </div>
+                                </div>
+                                <a href="/Showcase/Item/@p.Id" style="text-decoration:none; color:var(--ink); font-size:0.98rem; font-weight:700; display:flex; flex-direction:column; gap:10px;">
+                                    <div style="height:132px; width:100%; background:#FFFFFF; border:1px solid var(--line); border-radius:10px; padding:10px; display:grid; place-items:center;">
+                                        <img src="@p.ArtworkPath" alt="@p.Title" style="max-height:110px; max-width:100%; width:auto; object-fit:contain;" />
+                                    </div>
+                                    <span style="line-height:1.35; min-height:2.7em; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">@p.Title</span>
+                                </a>
+                                <div style="margin-top:auto; display:flex; flex-direction:column; gap:8px;">
+                                    <div>
+                                        @if (p.HasClearanceDiscount)
+                                        {
+                                            <div class="sv-price-old">@p.BasePrice.ToString("N0") ₽</div>
+                                        }
+                                        <div class="sv-price" style="font-size:1.15rem; color:@(p.HasClearanceDiscount ? "var(--terracotta)" : "var(--olive)");">
+                                            @p.FinalPrice.ToString("N0") ₽
+                                        </div>
+                                    </div>
+                                    <button type="button" class="sv-btn sv-btn-primary sv-btn-sm" onclick="addToBag(@p.Id, 1)" disabled="@p.IsSoldOut">
+                                        @(p.IsSoldOut ? "Нет в наличии" : "В корзину")
+                                    </button>
+                                </div>
+                            </div>
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="@(priceRowDiff ? "sv-versus-diff-row" : "sv-versus-match-row")" data-diff="@(priceRowDiff ? "true" : "false")">
+                    <th>Цена</th>
+                    @foreach (var p in items)
+                    {
+                        bool isBestPrice = hasPriceDiff && p.FinalPrice == minFinalPrice;
+                        <td class="@(isBestPrice ? "sv-versus-best-cell" : "")">
+                            <span class="sv-mono" style="font-weight:800;">@p.FinalPrice.ToString("N0") ₽</span>
+                            @if (p.HasClearanceDiscount)
+                            {
+                                <span class="sv-badge sv-badge-terracotta" style="margin-left:6px; font-size:0.68rem;">−@p.DiscountRate%</span>
+                            }
+                            @if (isBestPrice)
+                            {
+                                <span class="sv-badge sv-badge-olive" style="margin-left:6px; font-size:0.68rem;">Лучшая цена</span>
+                            }
+                        </td>
+                    }
+                </tr>
+                <tr class="@(makerRowDiff ? "sv-versus-diff-row" : "sv-versus-match-row")" data-diff="@(makerRowDiff ? "true" : "false")">
+                    <th>Бренд</th>
+                    @foreach (var p in items) { <td>@p.Maker</td> }
+                </tr>
+                <tr class="@(countryRowDiff ? "sv-versus-diff-row" : "sv-versus-match-row")" data-diff="@(countryRowDiff ? "true" : "false")">
+                    <th>Страна</th>
+                    @foreach (var p in items) { <td>@(string.IsNullOrWhiteSpace(p.OriginCountry) ? "—" : p.OriginCountry)</td> }
+                </tr>
+                <tr class="@(yearRowDiff ? "sv-versus-diff-row" : "sv-versus-match-row")" data-diff="@(yearRowDiff ? "true" : "false")">
+                    <th>Год выпуска</th>
+                    @foreach (var p in items) { <td class="sv-mono">@p.ReleaseYear</td> }
+                </tr>
+                <tr class="@(usageRowDiff ? "sv-versus-diff-row" : "sv-versus-match-row")" data-diff="@(usageRowDiff ? "true" : "false")">
+                    <th>Сценарий</th>
+                    @foreach (var p in items) { <td>@(string.IsNullOrWhiteSpace(p.UsageContext) ? "—" : p.UsageContext)</td> }
+                </tr>
+                <tr class="@(ratingRowDiff ? "sv-versus-diff-row" : "sv-versus-match-row")" data-diff="@(ratingRowDiff ? "true" : "false")">
+                    <th>Рейтинг</th>
+                    @foreach (var p in items)
+                    {
+                        bool isTopRated = hasRatingDiff && maxStars > 0 && p.ReviewsTotal > 0 && Math.Abs(p.AverageStars - maxStars) < 0.01;
+                        <td class="@(isTopRated ? "sv-versus-best-cell" : "")">
+                            @if (p.ReviewsTotal > 0)
+                            {
+                                <span style="font-weight:700; color:var(--ochre);">★ @p.AverageStars.ToString("0.0", CultureInfo.InvariantCulture)</span>
+                                <span style="color:var(--ink-muted); font-size:0.78rem;">(@p.ReviewsTotal отз.)</span>
+                                @if (isTopRated)
+                                {
+                                    <span class="sv-badge sv-badge-ochre" style="margin-left:6px; font-size:0.68rem;">Топ рейтинг</span>
+                                }
+                            }
+                            else
+                            {
+                                <span style="color:var(--ink-muted);">Нет отзывов</span>
+                            }
+                        </td>
+                    }
+                </tr>
+                <tr class="@(stockRowDiff ? "sv-versus-diff-row" : "sv-versus-match-row")" data-diff="@(stockRowDiff ? "true" : "false")">
+                    <th>Наличие</th>
+                    @foreach (var p in items)
+                    {
+                        <td>
+                            @if (p.IsSoldOut)
+                            {
+                                <span class="sv-badge sv-badge-neutral">Ожидается</span>
+                            }
+                            else if (p.HasClearanceDiscount)
+                            {
+                                <span style="color:var(--olive); font-weight:700;">В наличии</span>
+                                <span style="color:var(--terracotta); font-size:0.78rem;">(@p.StockUnits шт., уценка −30%)</span>
+                            }
+                            else
+                            {
+                                <span style="color:var(--olive); font-weight:700;">В наличии</span>
+                                <span style="color:var(--ink-muted); font-size:0.78rem;">(@p.StockUnits шт.)</span>
+                            }
+                        </td>
+                    }
+                </tr>
+                <tr class="@(warrantyRowDiff ? "sv-versus-diff-row" : "sv-versus-match-row")" data-diff="@(warrantyRowDiff ? "true" : "false")">
+                    <th>Гарантия</th>
+                    @foreach (var p in items) { <td>@p.WarrantyMonths мес.</td> }
+                </tr>
+                @foreach (var key in specKeys)
+                {
+                    bool rowDiff = specDiffMap.GetValueOrDefault(key);
+                    <tr class="@(rowDiff ? "sv-versus-diff-row" : "sv-versus-match-row")" data-diff="@(rowDiff ? "true" : "false")">
+                        <th>@key</th>
+                        @foreach (var p in items)
+                        {
+                            <td>@(p.TechSpecs.TryGetValue(key, out var val) ? val : "—")</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (items.Count < 4 && suggestions.Count > 0)
+    {
+        <section>
+            <h2 style="font-size:1.25rem; margin-bottom:14px;">Добавить к сравнению из типа «@activeType»</h2>
+            <div class="sv-related-grid">
+                @foreach (var sug in suggestions)
+                {
+                    <div class="sv-gear-card">
+                        <a href="/Showcase/Item/@sug.Id" class="sv-gear-media" style="padding:18px; height:176px;">
+                            <img src="@sug.ArtworkPath" alt="@sug.Title" style="max-height:138px;" />
+                        </a>
+                        <div class="sv-gear-body">
+                            <div class="sv-gear-meta">
+                                <span class="sv-gear-meta-text">@sug.Maker · @sug.ReleaseYear</span>
+                            </div>
+                            <a href="/Showcase/Item/@sug.Id" class="sv-gear-title">@sug.Title</a>
+                            <div class="sv-gear-foot">
+                                <span class="sv-price sv-gear-price-cur" style="color:@(sug.HasClearanceDiscount ? "var(--terracotta)" : "var(--olive)");">@sug.FinalPrice.ToString("N0") ₽</span>
+                                <button type="button" class="sv-btn sv-btn-outline sv-btn-sm"
+                                        onclick="toggleVersus(this, @sug.Id).then(r => { if (r && r.ok) location.href='/Showcase/Versus?group=@Uri.EscapeDataString(activeType)'; })">
+                                    + Сравнить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+}
+
+@section Scripts {
+    <script>
+        function toggleVersusHighlight(enabled) {
+            const table = document.getElementById('svVersusTable');
+            if (!table) return;
+            table.classList.toggle('sv-diff-mode', !!enabled);
+        }
+    </script>
+}

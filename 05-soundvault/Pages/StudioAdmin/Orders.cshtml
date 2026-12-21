@@ -1,0 +1,162 @@
+@page
+@model SoundVault.Web.Pages.StudioAdmin.OrdersModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Заказы студии";
+    var curStage = string.IsNullOrWhiteSpace(Model.Stage) ? "Все" : Model.Stage;
+}
+
+<partial name="_StudioNav" />
+
+<div class="sv-toolbar">
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <a href="/StudioAdmin/Orders" class="sv-chip @(curStage == "Все" ? "active" : "")">Все (@Model.TotalCount)</a>
+        @foreach (var s in OrderStage.All)
+        {
+            <a href="/StudioAdmin/Orders?stage=@Uri.EscapeDataString(s)&search=@Uri.EscapeDataString(Model.Search ?? "")"
+               class="sv-chip @(curStage == s ? "active" : "")">@s (@(Model.StageCounts.GetValueOrDefault(s)))</a>
+        }
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <form method="get" style="display:flex; gap:6px;">
+            <input type="hidden" name="stage" value="@Model.Stage" />
+            <input type="search" name="search" value="@Model.Search" class="sv-input" style="width:210px; padding:6px 10px;" placeholder="Код, клиент, адрес..." />
+            <button type="submit" class="sv-btn sv-btn-outline sv-btn-sm">Найти</button>
+        </form>
+        <a href="/StudioAdmin/Orders?handler=ExportCsv&stage=@Uri.EscapeDataString(Model.Stage ?? "")&search=@Uri.EscapeDataString(Model.Search ?? "")"
+           class="sv-btn sv-btn-primary sv-btn-sm">Экспорт CSV</a>
+    </div>
+</div>
+
+<div class="sv-card sv-card-pad sv-table-wrap">
+    <table class="sv-table">
+        <thead>
+            <tr>
+                <th>Код</th>
+                <th>Клиент</th>
+                <th>Состав</th>
+                <th>Сумма</th>
+                <th>Этап</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Orders.Count == 0)
+            {
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:28px; color:var(--ink-muted);">Заказов по выбранным фильтрам не найдено.</td>
+                </tr>
+            }
+            @foreach (var o in Model.Orders)
+            {
+                <tr>
+                    <td>
+                        <a href="/Orders/Track/@o.Id" class="sv-mono" style="font-weight:700; text-decoration:none; color:var(--olive);">@o.ReferenceCode</a>
+                        <div style="font-size:0.75rem; color:var(--ink-muted);">@o.PlacedAt.ToLocalTime().ToString("dd.MM HH:mm")</div>
+                    </td>
+                    <td>
+                        <strong>@o.RecipientName</strong>
+                        <div style="font-size:0.76rem; color:var(--ink-muted);">@o.RecipientPhone • @o.DeliveryOption</div>
+                    </td>
+                    <td style="font-size:0.82rem;">@string.Join(", ", o.Lines.Select(l => $"{l.Title} ×{l.Quantity}"))</td>
+                    <td class="sv-mono" style="font-weight:800;">@o.GrandTotal.ToString("N0") ₽</td>
+                    <td>
+                        <form method="post" asp-page-handler="ChangeStage" style="display:flex; gap:6px; align-items:center;">
+                            <input type="hidden" name="id" value="@o.Id" />
+                            <input type="hidden" name="returnStage" value="@Model.Stage" />
+                            <input type="hidden" name="returnSearch" value="@Model.Search" />
+                            <select name="nextStage" class="sv-select" style="padding:5px 8px; font-size:0.8rem; width:auto;" onchange="this.form.submit()">
+                                @foreach (var st in OrderStage.All)
+                                {
+                                    <option value="@st" selected="@(o.CurrentStage == st)">@st</option>
+                                }
+                            </select>
+                        </form>
+                    </td>
+                    <td>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="sv-btn sv-btn-outline sv-btn-sm" onclick="openEditOrder('@o.Id')">Изменить</button>
+                            <form method="post" asp-page-handler="Delete" onsubmit="return confirmFormSubmit(event, this, 'Удалить заказ?', 'Запись будет удалена из журнала.')">
+                                <input type="hidden" name="id" value="@o.Id" />
+                                <input type="hidden" name="returnStage" value="@Model.Stage" />
+                                <input type="hidden" name="returnSearch" value="@Model.Search" />
+                                <button type="submit" class="sv-btn sv-btn-danger-outline sv-btn-sm">Удалить</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div id="svEditOrderModal" class="sv-modal" onclick="if(event.target===this) this.classList.remove('open')">
+    <div class="sv-modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="font-size:1.1rem;">Редактирование заказа <span id="eoCode" class="sv-mono"></span></h3>
+            <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" onclick="document.getElementById('svEditOrderModal').classList.remove('open')">✕</button>
+        </div>
+        <form method="post" asp-page-handler="EditOrder" style="display:flex; flex-direction:column; gap:10px;">
+            <input type="hidden" id="eoId" name="id" />
+            <input type="hidden" name="returnStage" value="@Model.Stage" />
+            <input type="hidden" name="returnSearch" value="@Model.Search" />
+            <div>
+                <label class="sv-field-label" for="eoName">Получатель</label>
+                <input id="eoName" name="recipientName" class="sv-input" required minlength="2" />
+            </div>
+            <div>
+                <label class="sv-field-label" for="eoPhone">Телефон</label>
+                <input id="eoPhone" name="recipientPhone" class="sv-input" required />
+            </div>
+            <div>
+                <label class="sv-field-label" for="eoAddress">Адрес доставки</label>
+                <input id="eoAddress" name="destinationAddress" class="sv-input" required minlength="5" />
+            </div>
+            <div>
+                <label class="sv-field-label" for="eoStage">Статус</label>
+                <select id="eoStage" name="nextStage" class="sv-select">
+                    @foreach (var st in OrderStage.All)
+                    {
+                        <option value="@st">@st</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="sv-field-label" for="eoNote">Комментарий</label>
+                <textarea id="eoNote" name="buyerNote" class="sv-textarea" rows="2"></textarea>
+            </div>
+            <button type="submit" class="sv-btn sv-btn-primary">Сохранить изменения</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const ordersEditMap = @Html.Raw(JsonSerializer.Serialize(
+            Model.Orders.ToDictionary(
+                o => o.Id,
+                o => new {
+                    id = o.Id,
+                    code = o.ReferenceCode,
+                    name = o.RecipientName,
+                    phone = o.RecipientPhone,
+                    address = o.DestinationAddress,
+                    note = o.BuyerNote ?? "",
+                    stage = o.CurrentStage
+                })));
+
+        function openEditOrder(id) {
+            const o = ordersEditMap[id];
+            if (!o) return;
+            document.getElementById('eoId').value = o.id;
+            document.getElementById('eoCode').textContent = o.code;
+            document.getElementById('eoName').value = o.name;
+            document.getElementById('eoPhone').value = o.phone;
+            document.getElementById('eoAddress').value = o.address;
+            document.getElementById('eoNote').value = o.note;
+            document.getElementById('eoStage').value = o.stage;
+            document.getElementById('svEditOrderModal').classList.add('open');
+        }
+    </script>
+}

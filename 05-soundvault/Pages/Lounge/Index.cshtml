@@ -1,0 +1,418 @@
+﻿@page
+@model SoundVault.Web.Pages.Lounge.IndexModel
+@{
+    ViewData["Title"] = "Аудиолаунж поддержки";
+    var ticketGroups = Model.VisibleMessages
+        .Where(m => m.IsOrderTicket && !string.IsNullOrEmpty(m.OrderReference))
+        .GroupBy(m => m.OrderReference!)
+        .Select(g => new
+        {
+            OrderRef = g.Key,
+            Count = g.Count(),
+            Latest = g.OrderByDescending(x => x.SentAt).First(),
+            HasOpen = g.Any(x => !x.IsClosed),
+            Order = Model.SelectableOrders.FirstOrDefault(o => o.ReferenceCode.Equals(g.Key, StringComparison.OrdinalIgnoreCase))
+        })
+        .OrderByDescending(g => g.Latest.SentAt)
+        .ToList();
+}
+
+<div class="sv-split-main">
+    <section class="sv-card" style="overflow:hidden;">
+        <div style="background:var(--olive); color:#fff; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+                <h1 style="font-size:1.35rem; color:#fff;">Чат с шоурумом SoundVault</h1>
+                <div style="font-size:0.88rem; opacity:0.92; display:flex; align-items:center; gap:8px;">
+                    <span id="svLoungeConnStatus">Подключение к SignalR...</span>
+                    <span id="svLoungeTyping" style="font-style:italic;"></span>
+                </div>
+            </div>
+            <span class="sv-badge" style="background:rgba(255,253,249,0.2); color:#fff;">
+                Вы: @Model.CurrentUserName (@VaultRoles.ToDisplayName(Model.CurrentUserRole))
+            </span>
+        </div>
+
+        <div style="padding:12px 16px; background:var(--surface-soft); border-bottom:1px solid var(--line); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="sv-btn sv-btn-sm sv-btn-primary js-lounge-tab" onclick="setLoungeFilter('all', this)">Все</button>
+                <button type="button" class="sv-btn sv-btn-sm sv-btn-outline js-lounge-tab" onclick="setLoungeFilter('tickets', this)">По заказам</button>
+                <button type="button" class="sv-btn sv-btn-sm sv-btn-outline js-lounge-tab" onclick="setLoungeFilter('general', this)">Общие</button>
+                <button type="button" class="sv-btn sv-btn-sm sv-btn-outline js-lounge-tab" onclick="setLoungeFilter('open', this)">Открытые тикеты</button>
+                <span id="svOrderFilterPill" class="sv-badge sv-badge-terracotta" style="display:@(string.IsNullOrEmpty(Model.InitialOrder) ? "none" : "inline-flex"); cursor:pointer;" onclick="clearLoungeOrderFilter()">
+                    Заказ: <strong id="svOrderFilterLabel">@Model.InitialOrder</strong> ✕
+                </span>
+            </div>
+            <input id="svLoungeSearch" type="search" class="sv-input" style="flex:1 1 180px; min-width:0; max-width:260px; padding:8px 12px; font-size:0.92rem;" placeholder="Поиск в сообщениях..." oninput="applyLoungeFilters()" />
+        </div>
+
+        <div id="svLoungeFeed" style="height:470px; overflow-y:auto; padding:18px; display:flex; flex-direction:column; gap:12px; background:var(--canvas);">
+            @foreach (var m in Model.VisibleMessages)
+            {
+                bool mine = m.AuthorName == Model.CurrentUserName;
+                <div class="sv-msg-row" id="lounge-entry-@m.Id"
+                     data-ticket="@m.IsOrderTicket.ToString().ToLowerInvariant()"
+                     data-closed="@m.IsClosed.ToString().ToLowerInvariant()"
+                     data-order="@(m.OrderReference ?? "")"
+                     data-search="@($"{m.AuthorName} {m.Text} {m.OrderReference}".ToLowerInvariant())"
+                     style="display:flex; flex-direction:column; align-items:@(mine ? "flex-end" : "flex-start");">
+
+                    <div style="display:flex; align-items:center; gap:6px; font-size:0.86rem; margin-bottom:5px; flex-wrap:wrap;">
+                        <strong>@m.AuthorName</strong>
+                        <span class="sv-badge @(m.AuthorRole == VaultRoles.Director ? "sv-badge-terracotta" : (m.AuthorRole == VaultRoles.Curator ? "sv-badge-ochre" : "sv-badge-neutral"))">
+                            @VaultRoles.ToDisplayName(m.AuthorRole)
+                        </span>
+                        <span style="color:var(--ink-muted);">@m.SentAt.ToLocalTime().ToString("HH:mm")</span>
+                        @if (m.IsOrderTicket)
+                        {
+                            <button type="button" class="sv-badge sv-badge-olive" style="cursor:pointer;" onclick="filterByOrderCode('@m.OrderReference')">
+                                Заказ @m.OrderReference
+                            </button>
+                            <span class="sv-badge js-ticket-badge @(m.IsClosed ? "sv-badge-neutral" : "sv-badge-ochre")">
+                                @(m.IsClosed ? "Закрыт" : "Открыт")
+                            </span>
+                        }
+                    </div>
+
+                    <div style="max-width:85%; min-width:0; overflow-wrap:anywhere; word-break:break-word; padding:11px 14px; border-radius:14px; font-size:0.96rem; background:@(mine ? "var(--olive)" : "var(--surface)"); color:@(mine ? "#fff" : "var(--ink)"); border:1px solid @(mine ? "var(--olive)" : "var(--line)");">
+                        @if (!string.IsNullOrEmpty(m.ParentAuthor))
+                        {
+                            <div style="font-size:0.84rem; padding:7px 10px; border-radius:6px; margin-bottom:6px; background:@(mine ? "rgba(255,255,255,0.16)" : "var(--surface-soft)");">
+                                <strong>Ответ для @m.ParentAuthor:</strong> @m.ParentSnippet
+                            </div>
+                        }
+                        <div>@m.Text</div>
+                    </div>
+
+                    <div style="display:flex; gap:10px; margin-top:4px; font-size:0.84rem;">
+                        <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" style="padding:2px 6px;"
+                                onclick="prepareReply('@m.Id', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(m.AuthorName))', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(m.Text.Length > 55 ? m.Text[..55] + "…" : m.Text))', '@(m.OrderReference ?? "")')">
+                            Ответить
+                        </button>
+                        @if (Model.IsStaff && m.IsOrderTicket)
+                        {
+                            <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm js-resolve-btn" style="padding:2px 6px;"
+                                    onclick="toggleTicketClosed('@m.Id', @((!m.IsClosed).ToString().ToLowerInvariant()))">
+                                @(m.IsClosed ? "Переоткрыть" : "Закрыть тикет")
+                            </button>
+                        }
+                        @if (Model.IsStaff)
+                        {
+                            <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" style="padding:2px 6px; color:var(--danger);"
+                                    onclick="deleteLoungeEntry('@m.Id')">
+                                Удалить
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div style="padding:14px 16px; border-top:1px solid var(--line); background:var(--surface);">
+            <div id="svReplyBanner" style="display:none; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--surface-soft); border-left:3px solid var(--olive); border-radius:6px; margin-bottom:8px; font-size:0.82rem;">
+                <span>Ответ для <strong id="svReplyToName"></strong>: <span id="svReplyToSnippet" style="color:var(--ink-muted);"></span></span>
+                <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" onclick="clearReply()">✕</button>
+            </div>
+
+            @if (Model.IsStaff)
+            {
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                    <button type="button" class="sv-btn sv-btn-outline sv-btn-sm" onclick="useStaffMacro('Здравствуйте! Проверяем наличие инструмента в шоуруме, скоро вернёмся с ответом.')">Наличие</button>
+                    <button type="button" class="sv-btn sv-btn-outline sv-btn-sm" onclick="useStaffMacro('Заказ настроен гитарным мастером и передан курьеру.')">Передан курьеру</button>
+                    <button type="button" class="sv-btn sv-btn-outline sv-btn-sm" onclick="useStaffMacro('Комната прослушивания забронирована для вас, ждём на Покровке, 28!')">Бронь комнаты</button>
+                </div>
+            }
+
+            <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+                <label style="font-size:0.8rem; font-weight:700; color:var(--ink-muted);">Привязать заказ:</label>
+                <select id="svOrderBindSelect" class="sv-select" style="max-width:380px; padding:6px 10px; font-size:0.83rem;">
+                    <option value="">(Общий вопрос без привязки)</option>
+                    @foreach (var ord in Model.SelectableOrders)
+                    {
+                        <option value="@ord.ReferenceCode" selected="@(ord.ReferenceCode.Equals(Model.InitialOrder, StringComparison.OrdinalIgnoreCase))">
+                            @ord.ReferenceCode — @ord.GrandTotal.ToString("N0") ₽ (@ord.CurrentStage)
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div style="display:flex; gap:8px;">
+                <input id="svLoungeInput" type="text" class="sv-input" placeholder="Напишите сообщение..."
+                       oninput="emitTypingSignal()"
+                       onkeydown="if(event.key==='Enter') submitLoungeMessage();" />
+                <button type="button" class="sv-btn sv-btn-primary" onclick="submitLoungeMessage()">Отправить</button>
+            </div>
+        </div>
+    </section>
+
+    <aside class="sv-card sv-card-pad">
+        <h2 style="font-size:1.2rem; margin-bottom:14px;">
+            @(Model.IsStaff ? $"Очередь тикетов ({ticketGroups.Count})" : "Ваши обращения по заказам")
+        </h2>
+        @if (ticketGroups.Count == 0)
+        {
+            <p style="font-size:0.94rem; color:var(--ink-muted); margin:0;">
+                Привяжите заказ в поле внизу чата, чтобы создать приватный диалог с модератором.
+            </p>
+        }
+        else
+        {
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                @foreach (var g in ticketGroups)
+                {
+                    <button type="button" class="sv-card sv-card-pad" style="text-align:left; cursor:pointer; padding:10px 12px; width:100%; min-width:0; overflow:hidden;"
+                            onclick="filterByOrderCode('@g.OrderRef')">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                            <strong class="sv-mono" style="font-size:0.84rem;">@g.OrderRef</strong>
+                            <span class="sv-badge @(g.HasOpen ? "sv-badge-ochre" : "sv-badge-olive")">@(g.HasOpen ? "Открыт" : "Закрыт")</span>
+                        </div>
+                        <div style="font-size:0.88rem; color:var(--ink-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                            @g.Latest.AuthorName: @g.Latest.Text
+                        </div>
+                    </button>
+                }
+            </div>
+        }
+    </aside>
+</div>
+
+@section Scripts {
+    <script>
+        const currentAlias = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CurrentUserName));
+        const isStaffFlag = @(Model.IsStaff.ToString().ToLowerInvariant());
+        let activeTabFilter = 'all';
+        let activeOrderCode = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.InitialOrder ?? ""));
+        let replyTargetId = null;
+
+        function scrollLoungeBottom() {
+            const feed = document.getElementById('svLoungeFeed');
+            if (feed) feed.scrollTop = feed.scrollHeight;
+        }
+
+        function setLoungeFilter(kind, btn) {
+            activeTabFilter = kind;
+            document.querySelectorAll('.js-lounge-tab').forEach(b => {
+                b.classList.remove('sv-btn-primary');
+                b.classList.add('sv-btn-outline');
+            });
+            if (btn) {
+                btn.classList.remove('sv-btn-outline');
+                btn.classList.add('sv-btn-primary');
+            }
+            applyLoungeFilters();
+        }
+
+        function filterByOrderCode(code) {
+            activeOrderCode = code || '';
+            const pill = document.getElementById('svOrderFilterPill');
+            const lbl = document.getElementById('svOrderFilterLabel');
+            if (pill && lbl) {
+                lbl.textContent = activeOrderCode;
+                pill.style.display = activeOrderCode ? 'inline-flex' : 'none';
+            }
+            const sel = document.getElementById('svOrderBindSelect');
+            if (sel && activeOrderCode) sel.value = activeOrderCode;
+            applyLoungeFilters();
+        }
+
+        function clearLoungeOrderFilter() {
+            filterByOrderCode('');
+        }
+
+        function applyLoungeFilters() {
+            const q = (document.getElementById('svLoungeSearch')?.value || '').trim().toLowerCase();
+            document.querySelectorAll('.sv-msg-row').forEach(row => {
+                const isTicket = row.dataset.ticket === 'true';
+                const isClosed = row.dataset.closed === 'true';
+                const order = row.dataset.order || '';
+                const text = row.dataset.search || '';
+
+                let ok = true;
+                if (activeTabFilter === 'tickets' && !isTicket) ok = false;
+                if (activeTabFilter === 'general' && isTicket) ok = false;
+                if (activeTabFilter === 'open' && (!isTicket || isClosed)) ok = false;
+                if (activeOrderCode && order.toLowerCase() !== activeOrderCode.toLowerCase()) ok = false;
+                if (q && !text.includes(q)) ok = false;
+                row.style.display = ok ? 'flex' : 'none';
+            });
+        }
+
+        function prepareReply(id, name, snippet, orderRef) {
+            replyTargetId = id;
+            document.getElementById('svReplyToName').textContent = name;
+            document.getElementById('svReplyToSnippet').textContent = snippet;
+            document.getElementById('svReplyBanner').style.display = 'flex';
+            if (orderRef) {
+                const sel = document.getElementById('svOrderBindSelect');
+                if (sel) sel.value = orderRef;
+            }
+            document.getElementById('svLoungeInput')?.focus();
+        }
+
+        function clearReply() {
+            replyTargetId = null;
+            document.getElementById('svReplyBanner').style.display = 'none';
+        }
+
+        function useStaffMacro(txt) {
+            const inp = document.getElementById('svLoungeInput');
+            if (inp) { inp.value = txt; inp.focus(); }
+        }
+
+        function appendLoungeEntry(dto) {
+            const feed = document.getElementById('svLoungeFeed');
+            if (!feed || document.getElementById(`lounge-entry-${dto.id}`)) return;
+            const mine = dto.authorName === currentAlias;
+            const div = document.createElement('div');
+            div.className = 'sv-msg-row';
+            div.id = `lounge-entry-${dto.id}`;
+            div.dataset.ticket = String(!!dto.isOrderTicket);
+            div.dataset.closed = String(!!dto.isClosed);
+            div.dataset.order = dto.orderReference || '';
+            div.dataset.search = `${dto.authorName} ${dto.text} ${dto.orderReference || ''}`.toLowerCase();
+            div.style.cssText = `display:flex; flex-direction:column; align-items:${mine ? 'flex-end' : 'flex-start'};`;
+
+            const ticketBadges = dto.isOrderTicket
+                ? `<button type="button" class="sv-badge sv-badge-olive" style="cursor:pointer;" onclick="filterByOrderCode('${escapeHtml(dto.orderReference)}')">Заказ ${escapeHtml(dto.orderReference)}</button>
+                   <span class="sv-badge js-ticket-badge ${dto.isClosed ? 'sv-badge-neutral' : 'sv-badge-ochre'}">${dto.isClosed ? 'Закрыт' : 'Открыт'}</span>`
+                : '';
+
+            const replyBox = dto.parentAuthor
+                ? `<div style="font-size:0.84rem; padding:7px 10px; border-radius:6px; margin-bottom:6px; background:${mine ? 'rgba(255,255,255,0.16)' : 'var(--surface-soft)'};"><strong>Ответ для ${escapeHtml(dto.parentAuthor)}:</strong> ${escapeHtml(dto.parentSnippet || '')}</div>`
+                : '';
+
+            const staffBtns = isStaffFlag
+                ? `${dto.isOrderTicket ? `<button type="button" class="sv-btn sv-btn-ghost sv-btn-sm js-resolve-btn" style="padding:2px 6px;" onclick="toggleTicketClosed('${dto.id}', ${!dto.isClosed})">${dto.isClosed ? 'Переоткрыть' : 'Закрыть тикет'}</button>` : ''}
+                   <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" style="padding:2px 6px; color:var(--danger);" onclick="deleteLoungeEntry('${dto.id}')">Удалить</button>`
+                : '';
+
+            div.innerHTML = `
+                <div style="display:flex; align-items:center; gap:6px; font-size:0.86rem; margin-bottom:5px; flex-wrap:wrap;">
+                    <strong>${escapeHtml(dto.authorName)}</strong>
+                    <span class="sv-badge sv-badge-neutral">${escapeHtml(dto.roleLabel || dto.authorRole)}</span>
+                    <span style="color:var(--ink-muted);">${escapeHtml(dto.time)}</span>
+                    ${ticketBadges}
+                </div>
+                <div style="max-width:82%; padding:11px 14px; border-radius:14px; font-size:0.96rem; background:${mine ? 'var(--olive)' : 'var(--surface)'}; color:${mine ? '#fff' : 'var(--ink)'}; border:1px solid ${mine ? 'var(--olive)' : 'var(--line)'};">
+                    ${replyBox}
+                    <div>${escapeHtml(dto.text)}</div>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:4px; font-size:0.84rem;">
+                    <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm js-reply-btn" style="padding:2px 6px;">Ответить</button>
+                    ${staffBtns}
+                </div>`;
+
+            const replyBtn = div.querySelector('.js-reply-btn');
+            if (replyBtn) {
+                const snippet = (dto.text || '').length > 55 ? dto.text.slice(0, 55) + '…' : (dto.text || '');
+                replyBtn.addEventListener('click', () => prepareReply(dto.id, dto.authorName, snippet, dto.orderReference || ''));
+            }
+
+            feed.appendChild(div);
+            applyLoungeFilters();
+            scrollLoungeBottom();
+        }
+
+        function submitLoungeMessage() {
+            const inp = document.getElementById('svLoungeInput');
+            const text = (inp?.value || '').trim();
+            if (!text) return;
+            const orderRef = document.getElementById('svOrderBindSelect')?.value || null;
+            const conn = window.vaultHubConnection;
+
+            if (conn && conn.state === 'Connected') {
+                conn.invoke('PostMessage', currentAlias, text, orderRef, replyTargetId)
+                    .then(() => { inp.value = ''; clearReply(); })
+                    .catch(() => sendViaRest(text, orderRef));
+            } else {
+                sendViaRest(text, orderRef);
+            }
+        }
+
+        function sendViaRest(text, orderRef) {
+            const inp = document.getElementById('svLoungeInput');
+            vaultFetch('/api/lounge/send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text, orderReference: orderRef, parentEntryId: replyTargetId })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.ok && res.entry) {
+                    appendLoungeEntry(res.entry);
+                    if (inp) inp.value = '';
+                    clearReply();
+                }
+            });
+        }
+
+        function deleteLoungeEntry(id) {
+            const fd = new FormData();
+            fd.append('id', id);
+            vaultFetch('/api/lounge/delete', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.ok) document.getElementById(`lounge-entry-${id}`)?.remove();
+                });
+        }
+
+        function applyTicketClosedState(id, isClosed) {
+            const row = document.getElementById(`lounge-entry-${id}`);
+            if (!row) return;
+            row.dataset.closed = String(!!isClosed);
+            const b = row.querySelector('.js-ticket-badge');
+            if (b) {
+                b.textContent = isClosed ? 'Закрыт' : 'Открыт';
+                b.className = `sv-badge js-ticket-badge ${isClosed ? 'sv-badge-neutral' : 'sv-badge-ochre'}`;
+            }
+            const btn = row.querySelector('.js-resolve-btn');
+            if (btn) {
+                btn.textContent = isClosed ? 'Переоткрыть' : 'Закрыть тикет';
+                btn.setAttribute('onclick', `toggleTicketClosed('${id}', ${!isClosed})`);
+            }
+        }
+
+        function toggleTicketClosed(id, isClosed) {
+            const fd = new FormData();
+            fd.append('id', id);
+            fd.append('isClosed', isClosed);
+            vaultFetch('/api/lounge/resolve', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.ok) applyTicketClosedState(id, res.isClosed);
+                });
+        }
+
+        let typingTimeout = null;
+        function emitTypingSignal() {
+            const conn = window.vaultHubConnection;
+            if (conn && conn.state === 'Connected') {
+                conn.invoke('BroadcastTyping').catch(() => {});
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            scrollLoungeBottom();
+            applyLoungeFilters();
+            const conn = window.vaultHubConnection;
+            const st = document.getElementById('svLoungeConnStatus');
+            if (!conn) return;
+
+            conn.on('MessagePosted', appendLoungeEntry);
+            conn.on('MessageRemoved', id => document.getElementById(`lounge-entry-${id}`)?.remove());
+            conn.on('TicketStateChanged', data => applyTicketClosedState(data.id, data.isClosed));
+            conn.on('PeerTyping', d => {
+                const el = document.getElementById('svLoungeTyping');
+                if (!el || !d || d.name === currentAlias) return;
+                el.textContent = `${d.name} печатает...`;
+                clearTimeout(typingTimeout);
+                typingTimeout = setTimeout(() => { el.textContent = ''; }, 2200);
+            });
+
+            if (window.vaultHubReady) {
+                window.vaultHubReady.then(ok => {
+                    if (st) st.textContent = ok ? 'Подключено в реальном времени' : 'Офлайн-режим';
+                });
+            }
+        });
+    </script>
+}

@@ -1,0 +1,20 @@
+@page "{orderId}"
+@model SoundVault.Web.Pages.Checkout.CompleteModel
+@{
+    var order = Model.Order!;
+    ViewData["Title"] = $"Заказ {order.ReferenceCode} принят";
+}
+
+<div class="sv-card sv-card-pad" style="max-width:620px; margin:24px auto; text-align:center;">
+    <span class="sv-badge sv-badge-olive" style="margin-bottom:12px;">Заказ оформлен</span>
+    <h1 style="font-size:1.6rem; margin-bottom:8px;">Заказ <span class="sv-mono">@order.ReferenceCode</span> принят</h1>
+    <p style="color:var(--ink-secondary); margin-bottom:18px;">
+        Текущий статус: <strong>@order.CurrentStage</strong> • Итого: <strong class="sv-mono">@order.GrandTotal.ToString("N0") ₽</strong>
+    </p>
+
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <a href="/Orders/Track/@order.Id" class="sv-btn sv-btn-primary">Отследить заказ</a>
+        <a href="/Lounge?order=@order.ReferenceCode" class="sv-btn sv-btn-outline">Написать в лаунж по заказу</a>
+        <a href="/" class="sv-btn sv-btn-outline">Вернуться на витрину</a>
+    </div>
+</div>

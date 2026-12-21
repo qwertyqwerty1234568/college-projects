@@ -1,0 +1,350 @@
+@inject IVaultDatabase VaultDb
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    var ownerKey = VisitorIdentityResolver.ReadOwnerKeyReadOnly(Context);
+    var bag = !string.IsNullOrEmpty(ownerKey) ? VaultDb.GetBag(ownerKey) : new ShoppingBag();
+    var favCount = !string.IsNullOrEmpty(ownerKey) ? VaultDb.ListBookmarkedIds(ownerKey).Count : 0;
+    var versusGroups = !string.IsNullOrEmpty(ownerKey) ? VaultDb.ListVersusGroups(ownerKey) : new();
+    var cmpCount = versusGroups.Values.Sum(x => x.Count);
+    var firstVersusGroup = versusGroups.FirstOrDefault();
+    var versusType = firstVersusGroup.Key ?? "";
+    var versusGroupCount = firstVersusGroup.Value?.Count ?? 0;
+    var unreadAlerts = !string.IsNullOrEmpty(ownerKey) ? VaultDb.ListAlerts(ownerKey).Count(a => !a.Seen) : 0;
+    var csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var currentRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+    var roleCaption = User.Identity?.IsAuthenticated == true ? VaultRoles.ToDisplayName(currentRole) : "Гость";
+    var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
+    var isStaff = VisitorIdentityResolver.IsStaff(User);
+    var path = Context.Request.Path.Value ?? "/";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="sv-csrf" content="@csrfToken" />
+    <meta name="sv-owner-key" content="@ownerKey" />
+    <meta name="sv-versus-type" content="@versusType" />
+    <meta name="sv-user-email" content="@userEmail" />
+    <meta name="sv-staff" content="@isStaff.ToString().ToLowerInvariant()" />
+    <title>@ViewData["Title"] — SoundVault | Винил, гитары и студийный звук</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23231F1B'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23B44B25'/%3E%3Ccircle cx='16' cy='16' r='1.8' fill='%23FFFDF9'/%3E%3C/svg%3E" />
+
+    <link rel="stylesheet" href="~/css/vault.css" asp-append-version="true" />
+</head>
+<body class="sv-body">
+    <a href="#main-content" class="sv-skip-link">Перейти к содержимому</a>
+    <div id="svSidebarBackdrop" class="sv-backdrop" onclick="toggleVaultSidebar(false)"></div>
+
+    <div class="sv-shell">
+        <aside id="svSidebar" class="sv-sidebar">
+            <a href="/" class="sv-brand">
+                <span class="sv-brand-disc" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="12" cy="12" r="3" />
+                    </svg>
+                </span>
+                <div>
+                    <div class="sv-brand-title">SoundVault</div>
+                    <div class="sv-brand-sub">Analog &amp; Studio</div>
+                </div>
+            </a>
+
+            <div class="sv-nav-section-label">Витрина</div>
+            <ul class="sv-nav-list">
+                <li>
+                    <a href="/" class="sv-nav-link @(path == "/" ? "active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                        <span>Весь каталог</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/?clearance=true" class="sv-nav-link is-sale @(Context.Request.Query["clearance"] == "true" ? "active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                        <span>Уценка −30%</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/Showcase/Versus" class="sv-nav-link @(path.StartsWith("/Showcase/Versus", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.17-2.83L3 3"/><path d="m15 9 6-6"/></svg>
+                        <span>Сравнение</span>
+                        <span class="sv-nav-pill js-cmp-count" style="display:@(cmpCount > 0 ? "inline-block" : "none")">@cmpCount</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/Showcase/Bookmarks" class="sv-nav-link @(path.StartsWith("/Showcase/Bookmarks", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                        <span>Избранное</span>
+                        <span class="sv-nav-pill js-fav-count" style="display:@(favCount > 0 ? "inline-block" : "none")">@favCount</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sv-nav-section-label">Сервис и заказы</div>
+            <ul class="sv-nav-list">
+                <li>
+                    <a href="/Bag" class="sv-nav-link @(path.StartsWith("/Bag", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        <span>Корзина</span>
+                        <span class="sv-nav-pill js-bag-units" style="display:@(bag.TotalUnits > 0 ? "inline-block" : "none")">@bag.TotalUnits</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/Orders" class="sv-nav-link @(path.StartsWith("/Orders", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+                        <span>Мои заказы</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/Alerts" class="sv-nav-link @(path.StartsWith("/Alerts", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        <span>Уведомления</span>
+                        <span class="sv-nav-pill js-alert-count" style="display:@(unreadAlerts > 0 ? "inline-block" : "none")">@unreadAlerts</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/Lounge" class="sv-nav-link @(path.StartsWith("/Lounge", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span>Чат со студией</span>
+                    </a>
+                </li>
+            </ul>
+
+            @if (isStaff)
+            {
+                <div class="sv-nav-section-label">Студия</div>
+                <ul class="sv-nav-list">
+                    <li>
+                        <a href="/StudioAdmin" class="sv-nav-link @(path.StartsWith("/StudioAdmin", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20v-6M6 20V10M18 20V4"/></svg>
+                            <span>Управление студией</span>
+                        </a>
+                    </li>
+                </ul>
+            }
+
+            <div class="sv-sidebar-note">
+                <div class="sv-sidebar-note-title">Шоурум на Покровке</div>
+                <div>Москва, ул. Покровка, 28,&nbsp;стр.&nbsp;2</div>
+                <div style="color:var(--ink-muted); margin-top:2px;">Ежедневно 11:00–21:00</div>
+            </div>
+        </aside>
+
+        <div class="sv-main-col">
+            <header class="sv-topbar">
+                <button type="button" class="sv-menu-toggle" onclick="toggleVaultSidebar()" aria-label="Меню">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+
+                <div class="sv-search-wrap">
+                    <form class="sv-search-form" method="get" action="/" autocomplete="off">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input id="svSearchInput" class="sv-search-input" type="search" name="search"
+                               placeholder="Найти гитару, синт, микрофон или винил..."
+                               value="@Context.Request.Query["search"]" />
+                        <button type="submit" class="sv-search-submit">Найти</button>
+                    </form>
+                    <div id="svSearchDropdown" class="sv-search-dropdown hidden"></div>
+                </div>
+
+                <div class="sv-topbar-actions">
+                    <button type="button" class="sv-bag-trigger" onclick="openBagDrawer()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        <span class="sv-price js-bag-sum">@bag.MerchandiseSum.ToString("N0") ₽</span>
+                        <span class="sv-bag-count js-bag-units" style="display:@(bag.TotalUnits > 0 ? "inline-block" : "none")">@bag.TotalUnits</span>
+                    </button>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a href="/Account/Cabinet" class="sv-account-chip" title="@roleCaption">
+                            <span>@User.Identity.Name</span>
+                            <span class="sv-account-role">@roleCaption</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="/Account/SignIn" class="sv-account-chip">Войти</a>
+                    }
+                </div>
+            </header>
+
+            <main id="main-content" class="sv-workspace">
+                @if (TempData["VaultSuccess"] != null)
+                {
+                    <div class="sv-alert-banner ok">
+                        <span>@TempData["VaultSuccess"]</span>
+                        <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" onclick="this.parentElement.remove()">✕</button>
+                    </div>
+                }
+                @if (TempData["VaultError"] != null)
+                {
+                    <div class="sv-alert-banner err">
+                        <span>@TempData["VaultError"]</span>
+                        <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" onclick="this.parentElement.remove()">✕</button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="sv-footer">
+                <div class="sv-footer-grid">
+                    <div>
+                        <div class="sv-footer-title" style="font-size:1.15rem;">SoundVault</div>
+                        <p style="margin:0 0 10px; color:var(--ink-muted);">
+                            Шоурум музыкальных инструментов, студийного мониторинга и винила. Прослушивание в акустической комнате перед покупкой.
+                        </p>
+                        <div style="color:var(--ink); font-weight:700;">Москва, ул. Покровка, 28, стр. 2 · 11:00–21:00</div>
+                    </div>
+                    <div>
+                        <div class="sv-footer-title">Разделы</div>
+                        <div class="sv-footer-links">
+                            <a href="/?section=@Uri.EscapeDataString("Электрогитары и бас")">Гитары и усиление</a>
+                            <a href="/?section=@Uri.EscapeDataString("Синтезаторы и клавишные")">Синтезаторы</a>
+                            <a href="/?section=@Uri.EscapeDataString("Студийные мониторы и аудио")">Студийное аудио</a>
+                            <a href="/?section=@Uri.EscapeDataString("Виниловые проигрыватели и пластинки")">Винил и проигрыватели</a>
+                            <a href="/?clearance=true" style="color:var(--terracotta); font-weight:700;">Уценка −30%</a>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="sv-footer-title">Покупателю</div>
+                        <div class="sv-footer-links">
+                            <a href="/Orders">Мои заказы</a>
+                            <a href="/Showcase/Versus">Сравнение моделей</a>
+                            <a href="/Showcase/Bookmarks">Избранное</a>
+                            <a href="/Lounge">Чат со студией</a>
+                            <a href="/Privacy">Условия и приватность</a>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="sv-footer-title">Связь и оплата</div>
+                        <div style="margin-bottom:4px; font-weight:700; color:var(--ink);">+7 (495) 204-88-19</div>
+                        <div style="margin-bottom:12px; color:var(--ink-muted);">studio@soundvault.ru</div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <span class="sv-badge sv-badge-neutral">МИР</span>
+                            <span class="sv-badge sv-badge-neutral">СБП</span>
+                            <span class="sv-badge sv-badge-neutral">Карты РФ</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="sv-footer-bottom">
+                    <span>© 2026 SoundVault</span>
+                    <span>Доставка по России и самовывоз с Покровки</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <nav class="sv-mobile-dock" aria-label="Мобильная навигация">
+        <a href="/" class="sv-dock-btn @(path == "/" ? "active" : "")">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <span>Витрина</span>
+        </a>
+        <a href="/Showcase/Bookmarks" class="sv-dock-btn @(path.StartsWith("/Showcase/Bookmarks") ? "active" : "")">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span>Избранное</span>
+        </a>
+        <a href="/Bag" class="sv-dock-btn @(path.StartsWith("/Bag") ? "active" : "")">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
+            <span>Корзина</span>
+        </a>
+        <a href="/Lounge" class="sv-dock-btn @(path.StartsWith("/Lounge") ? "active" : "")">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Чат</span>
+        </a>
+        <a href="@(User.Identity?.IsAuthenticated == true ? "/Account/Cabinet" : "/Account/SignIn")" class="sv-dock-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+            <span>Профиль</span>
+        </a>
+    </nav>
+
+    <div id="svDrawerBackdrop" class="sv-backdrop" onclick="closeBagDrawer()"></div>
+    <aside id="svBagDrawer" class="sv-drawer" aria-label="Быстрая корзина">
+        <div class="sv-drawer-head">
+            <div>
+                <h3 style="font-size:1.2rem;">Ваша корзина</h3>
+                <div id="svBagDrawerSub" style="font-size:0.88rem; color:var(--ink-muted);">Загрузка...</div>
+            </div>
+            <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" onclick="closeBagDrawer()">✕</button>
+        </div>
+        <div id="svBagShippingBox" style="padding:14px 22px; background:var(--surface-soft); border-bottom:1px solid var(--line); display:none;">
+            <div id="svBagShippingText" style="font-size:0.9rem;"></div>
+            <div class="sv-progress-track"><div id="svBagShippingBar" class="sv-progress-fill" style="width:0%"></div></div>
+        </div>
+        <div id="svBagDrawerBody" class="sv-drawer-body"></div>
+        <div id="svBagDrawerFoot" class="sv-drawer-foot" style="display:none;">
+            <div style="display:flex; justify-content:space-between; font-size:0.94rem; margin-bottom:6px;">
+                <span style="color:var(--ink-muted);">Курьерская доставка:</span>
+                <strong id="svBagDrawerFee" class="sv-price">—</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; margin-bottom:14px;">
+                <span>Итого:</span>
+                <span id="svBagDrawerTotal" class="sv-price" style="color:var(--olive);">—</span>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <a href="/Bag" class="sv-btn sv-btn-outline" style="flex:1;">В корзину</a>
+                <a href="/Checkout" class="sv-btn sv-btn-primary" style="flex:1.4;">Оформить</a>
+            </div>
+        </div>
+    </aside>
+
+    <div id="svWaitlistModal" class="sv-modal" onclick="if(event.target===this) closeWaitlistModal()">
+        <div class="sv-modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3 style="font-size:1.2rem;">Сообщить о поступлении</h3>
+                <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" onclick="closeWaitlistModal()">✕</button>
+            </div>
+            <form id="svWaitlistForm">
+                <input type="hidden" id="svWaitlistItemId" />
+                <p style="font-size:0.95rem; color:var(--ink-secondary); margin:0 0 14px;">
+                    Отправим письмо, когда позиция снова появится на складе.
+                </p>
+                <label class="sv-field-label" for="svWaitlistEmail">Email для уведомления</label>
+                <input id="svWaitlistEmail" type="email" class="sv-input" placeholder="musician@example.com" required style="margin-bottom:16px;" />
+                <div style="display:flex; gap:10px; justify-content:flex-end;">
+                    <button type="button" class="sv-btn sv-btn-outline" onclick="closeWaitlistModal()">Отмена</button>
+                    <button type="submit" class="sv-btn sv-btn-primary">Подписаться</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="svConfirmModal" class="sv-modal" onclick="if(event.target===this) closeConfirmModal()">
+        <div class="sv-modal-card" style="width:min(440px,100%);">
+            <h3 id="svConfirmTitle" style="font-size:1.2rem; margin-bottom:10px;">Подтверждение</h3>
+            <p id="svConfirmBody" style="font-size:0.95rem; color:var(--ink-secondary); margin:0 0 20px;">Вы уверены?</p>
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+                <button type="button" class="sv-btn sv-btn-outline" onclick="closeConfirmModal()">Отмена</button>
+                <button type="button" id="svConfirmOkBtn" class="sv-btn sv-btn-terracotta">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+
+    @if (!path.StartsWith("/Showcase/Versus", StringComparison.OrdinalIgnoreCase))
+    {
+        <div id="svVersusDock" class="sv-versus-dock @(cmpCount > 0 ? "open" : "")" aria-live="polite">
+            <div class="sv-versus-dock-info">
+                <span class="sv-badge sv-badge-olive js-cmp-type-label">@(string.IsNullOrEmpty(versusType) ? "Сравнение" : versusType)</span>
+                <span class="sv-versus-dock-count"><strong class="js-cmp-count-inline">@versusGroupCount</strong> из 4</span>
+            </div>
+            <div class="sv-versus-dock-actions">
+                <a id="svVersusFilterSameLink"
+                   href="@(string.IsNullOrEmpty(versusType) ? "/" : "/?gearType=" + Uri.EscapeDataString(versusType))"
+                   class="sv-btn sv-btn-outline sv-btn-sm">
+                    Подобрать ещё
+                </a>
+                <a id="svVersusOpenLink"
+                   href="@(string.IsNullOrEmpty(versusType) ? "/Showcase/Versus" : "/Showcase/Versus?group=" + Uri.EscapeDataString(versusType))"
+                   class="sv-btn sv-btn-primary sv-btn-sm">Сравнить (<span class="js-cmp-total-inline">@cmpCount</span>)</a>
+                <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" onclick="clearVersusAll()" title="Очистить всё сравнение">✕</button>
+            </div>
+        </div>
+    }
+
+    <div id="svToastHost" class="sv-toasts"></div>
+
+    <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
+    <script src="~/js/vault.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 400" fill="none">
+  <defs>
+    <linearGradient id="metalBand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#D7DCE0"/>
+      <stop offset="50%" stop-color="#9EA5AC"/>
+      <stop offset="100%" stop-color="#767D84"/>
+    </linearGradient>
+    <radialGradient id="velourPad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#555A5F"/>
+      <stop offset="70%" stop-color="#8A9096"/>
+      <stop offset="100%" stop-color="#6F757B"/>
+    </radialGradient>
+  </defs>
+  <!-- Headband Pad -->
+  <path d="M84 192 C84 82 296 82 296 192" stroke="#1E2022" stroke-width="26" stroke-linecap="round"/>
+  <path d="M90 176 C96 86 284 86 290 176" stroke="#36393D" stroke-width="14" stroke-linecap="round"/>
+  <!-- Metal Yokes -->
+  <path d="M86 192 L76 238 L66 254 M86 192 L98 238 L108 254" stroke="url(#metalBand)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M294 192 L304 238 L314 254 M294 192 L282 238 L272 254" stroke="url(#metalBand)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Left Earcup + Velour Pad -->
+  <ellipse cx="116" cy="276" rx="44" ry="56" fill="url(#velourPad)" stroke="#5B6066" stroke-width="2"/>
+  <ellipse cx="124" cy="276" rx="22" ry="34" fill="#2A2D30"/>
+  <ellipse cx="86" cy="276" rx="34" ry="50" fill="#202224" stroke="#3A3E42" stroke-width="2"/>
+  <circle cx="84" cy="276" r="22" fill="#141516" stroke="#80868C" stroke-width="2"/>
+  <circle cx="84" cy="276" r="10" fill="#2A2D30"/>
+  <!-- Right Earcup + Velour Pad -->
+  <ellipse cx="264" cy="276" rx="44" ry="56" fill="url(#velourPad)" stroke="#5B6066" stroke-width="2"/>
+  <ellipse cx="256" cy="276" rx="22" ry="34" fill="#2A2D30"/>
+  <ellipse cx="294" cy="276" rx="34" ry="50" fill="#202224" stroke="#3A3E42" stroke-width="2"/>
+  <circle cx="296" cy="276" r="22" fill="#141516" stroke="#80868C" stroke-width="2"/>
+  <circle cx="296" cy="276" r="10" fill="#2A2D30"/>
+  <!-- Cable Stub -->
+  <path d="M78 324 C76 346 84 360 96 368" stroke="#1E2022" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,107 @@
+@page "{orderId}"
+@model SoundVault.Web.Pages.Checkout.PayModel
+@{
+    var order = Model.Order!;
+    ViewData["Title"] = $"Оплата {order.ReferenceCode}";
+    bool isSbp = order.PaymentOption.Contains("СБП", StringComparison.OrdinalIgnoreCase);
+}
+
+<div class="sv-card sv-card-pad" style="max-width:540px; margin:20px auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:16px;">
+        <div>
+            <div style="font-size:0.78rem; color:var(--ink-muted);">Платёжный терминал SoundVault Pay</div>
+            <h1 style="font-size:1.3rem;">Заказ @order.ReferenceCode</h1>
+        </div>
+        <span class="sv-badge sv-badge-olive">3D-Secure</span>
+    </div>
+
+    <div style="padding:16px; background:var(--surface-soft); border-radius:var(--radius-sm); display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <div>
+            <div style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:2px;">Сумма к списанию</div>
+            <div class="sv-price" style="font-size:1.75rem;">@order.GrandTotal.ToString("N0") ₽</div>
+        </div>
+        <div style="text-align:right; font-size:0.88rem; color:var(--ink-muted);">
+            <div style="font-weight:700; color:var(--ink);">@order.PaymentOption</div>
+            <div>@order.Lines.Sum(l => l.Quantity) шт. • Комиссия 0 ₽</div>
+        </div>
+    </div>
+
+    @if (isSbp)
+    {
+        <div style="text-align:center; padding:18px; background:var(--surface-soft); border-radius:var(--radius-md); margin-bottom:18px;">
+            <span class="sv-badge sv-badge-olive" style="margin-bottom:12px;">Система быстрых платежей (СБП)</span>
+            <div style="background:#fff; padding:14px; border-radius:10px; display:inline-block; border:1px solid var(--line); margin-bottom:10px;">
+                <svg width="144" height="144" viewBox="0 0 150 150" aria-label="QR СБП">
+                    <rect width="150" height="150" fill="#ffffff" />
+                    <rect x="12" y="12" width="36" height="36" fill="none" stroke="#231F1B" stroke-width="6" />
+                    <rect x="23" y="23" width="14" height="14" fill="#231F1B" />
+                    <rect x="102" y="12" width="36" height="36" fill="none" stroke="#231F1B" stroke-width="6" />
+                    <rect x="113" y="23" width="14" height="14" fill="#231F1B" />
+                    <rect x="12" y="102" width="36" height="36" fill="none" stroke="#231F1B" stroke-width="6" />
+                    <rect x="23" y="113" width="14" height="14" fill="#231F1B" />
+                    <rect x="62" y="62" width="26" height="26" rx="4" fill="#3F5E45" />
+                    <rect x="60" y="18" width="12" height="12" fill="#231F1B" />
+                    <rect x="78" y="34" width="14" height="12" fill="#231F1B" />
+                    <rect x="20" y="64" width="16" height="12" fill="#231F1B" />
+                    <rect x="104" y="64" width="22" height="12" fill="#231F1B" />
+                    <rect x="64" y="108" width="18" height="14" fill="#231F1B" />
+                    <rect x="104" y="108" width="24" height="16" fill="#231F1B" />
+                </svg>
+            </div>
+            <p style="font-size:0.84rem; color:var(--ink-secondary); margin:0 0 4px;">Отсканируйте QR в приложении банка</p>
+            <div style="font-size:0.78rem; color:var(--ink-muted);">Таймер оплаты: <strong id="svSbpTimer" class="sv-mono">14:59</strong></div>
+        </div>
+    }
+    else
+    {
+        <div style="margin-bottom:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:0.82rem; font-weight:700; color:var(--ink-muted);">Тестовый эквайринг</span>
+                <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" onclick="fillTestCard()">Подставить демо-карту</button>
+            </div>
+            <label class="sv-field-label">Номер карты</label>
+            <input id="svCardNum" class="sv-input sv-mono" value="2200 7004 1190 5582" style="margin-bottom:10px;" />
+            <div class="sv-grid-2">
+                <div>
+                    <label class="sv-field-label">Срок</label>
+                    <input id="svCardExp" class="sv-input sv-mono" value="09/29" />
+                </div>
+                <div>
+                    <label class="sv-field-label">CVC</label>
+                    <input id="svCardCvv" type="password" class="sv-input sv-mono" value="404" />
+                </div>
+            </div>
+        </div>
+    }
+
+    <form method="post" asp-page-handler="Confirm">
+        <button type="submit" class="sv-btn sv-btn-primary sv-btn-lg" style="width:100%;">
+            @(isSbp ? $"Я оплатил по СБП ({order.GrandTotal:N0} ₽)" : $"Оплатить {order.GrandTotal:N0} ₽")
+        </button>
+    </form>
+
+    <div style="text-align:center; margin-top:12px;">
+        <a href="/Orders/Track/@order.Id" style="font-size:0.82rem; color:var(--ink-muted);">Оплатить позже и открыть заказ →</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function fillTestCard() {
+            document.getElementById('svCardNum').value = '4276 5500 9012 3456';
+            document.getElementById('svCardExp').value = '11/28';
+            document.getElementById('svCardCvv').value = '812';
+            vaultToast('Реквизиты тестовой карты подставлены', 'info');
+        }
+        (function () {
+            const el = document.getElementById('svSbpTimer');
+            if (!el) return;
+            let left = 899;
+            setInterval(() => {
+                if (left <= 0) return;
+                left--;
+                el.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+            }, 1000);
+        })();
+    </script>
+}

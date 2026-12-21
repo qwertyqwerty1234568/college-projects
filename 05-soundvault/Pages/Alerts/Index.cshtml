@@ -1,0 +1,58 @@
+@page
+@model SoundVault.Web.Pages.Alerts.IndexModel
+@{
+    ViewData["Title"] = "Уведомления";
+    var unreadIds = Model.Alerts.Where(a => !a.Seen).Select(a => a.Id).ToList();
+}
+
+<div class="sv-page-head">
+    <div>
+        <h1 class="sv-page-title">Центр уведомлений</h1>
+        <p class="sv-page-sub">Оповещения о заказах, ответах модератора и поступлениях на склад</p>
+    </div>
+    @if (unreadIds.Count > 0)
+    {
+        <form method="post" asp-page-handler="MarkAll">
+            @foreach (var id in unreadIds)
+            {
+                <input type="hidden" name="ids" value="@id" />
+            }
+            <button type="submit" class="sv-btn sv-btn-outline sv-btn-sm">Отметить все прочитанными</button>
+        </form>
+    }
+</div>
+
+@if (Model.Alerts.Count == 0)
+{
+    <div class="sv-card sv-card-pad" style="text-align:center; padding:44px 20px;">
+        <h3 style="margin-bottom:6px;">Новых оповещений нет</h3>
+        <p style="color:var(--ink-muted); margin:0;">Здесь появятся статусы ваших заказов и сигналы о поступлении инструментов.</p>
+    </div>
+}
+else
+{
+    <div style="display:flex; flex-direction:column; gap:10px;">
+        @foreach (var a in Model.Alerts)
+        {
+            <div id="alert-card-@a.Id" class="sv-card sv-card-pad" style="@(a.Seen ? "opacity:0.68;" : "border-left:4px solid var(--olive);")">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                    <div>
+                        <div style="font-weight:800; font-size:1.04rem; margin-bottom:5px;">@a.Heading</div>
+                        <div style="font-size:0.95rem; color:var(--ink-secondary); margin-bottom:6px;">@a.Details</div>
+                        <div style="font-size:0.84rem; color:var(--ink-muted);">@a.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        @if (!string.IsNullOrEmpty(a.TargetPath))
+                        {
+                            <a href="@a.TargetPath" class="sv-btn sv-btn-outline sv-btn-sm">Открыть</a>
+                        }
+                        @if (!a.Seen)
+                        {
+                            <button type="button" class="sv-btn sv-btn-primary sv-btn-sm" onclick="markAlertRead(this, '@a.Id')">Прочитано</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

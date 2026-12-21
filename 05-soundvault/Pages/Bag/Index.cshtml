@@ -1,0 +1,204 @@
+@page
+@model SoundVault.Web.Pages.Bag.IndexModel
+@{
+    ViewData["Title"] = "Корзина покупок";
+    var bag = Model.Summary;
+}
+
+<div class="sv-page-head">
+    <div>
+        <h1 class="sv-page-title">Корзина инструментов</h1>
+        <p class="sv-page-sub">Проверьте состав заказа и примените промокод перед оплатой</p>
+    </div>
+    @if (bag.Lines.Count > 0)
+    {
+        <form method="post" asp-page-handler="Clear" onsubmit="return confirmFormSubmit(event, this, 'Очистить корзину?', 'Все выбранные позиции будут убраны.')">
+            <button type="submit" class="sv-btn sv-btn-danger-outline sv-btn-sm">Очистить всё</button>
+        </form>
+    }
+</div>
+
+@if (bag.Lines.Count == 0)
+{
+    <div class="sv-card sv-card-pad" style="text-align:center; padding:52px 20px;">
+        <h3 style="margin-bottom:8px;">Ваша корзина пуста</h3>
+        <p style="color:var(--ink-muted); margin-bottom:18px;">Добавьте гитары, синтезаторы или коллекционный винил с витрины.</p>
+        <a href="/" class="sv-btn sv-btn-primary">Перейти на витрину</a>
+    </div>
+}
+else
+{
+    <div class="sv-split-main">
+        <div class="sv-card sv-card-pad sv-table-wrap">
+            <table class="sv-table">
+                <thead>
+                    <tr>
+                        <th>Позиция</th>
+                        <th>Цена</th>
+                        <th>Количество</th>
+                        <th>Сумма</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in bag.Lines)
+                    {
+                        <tr id="bag-row-@line.InstrumentId">
+                            <td>
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <img src="@line.ArtworkPath" alt="@line.Title" style="width:52px; height:52px; object-fit:contain; background:#fff; border:1px solid var(--line); border-radius:8px; padding:4px;" />
+                                    <a href="/Showcase/Item/@line.InstrumentId" style="font-weight:700; text-decoration:none;">@line.Title</a>
+                                </div>
+                            </td>
+                            <td class="sv-price">@line.UnitPrice.ToString("N0") ₽</td>
+                            <td>
+                                <div style="display:inline-flex; align-items:center; gap:6px;">
+                                    <button type="button" class="sv-btn sv-btn-outline sv-btn-sm"
+                                            onclick="setBagQty(@line.InstrumentId, parseInt(document.getElementById('bag-qty-@line.InstrumentId').value, 10) - 1)">−</button>
+                                    <input id="bag-qty-@line.InstrumentId" type="number" class="sv-input" style="width:62px; text-align:center; padding:6px;"
+                                           value="@line.Quantity" min="1"
+                                           onchange="setBagQty(@line.InstrumentId, parseInt(this.value || '1', 10))" />
+                                    <button type="button" class="sv-btn sv-btn-outline sv-btn-sm"
+                                            onclick="setBagQty(@line.InstrumentId, parseInt(document.getElementById('bag-qty-@line.InstrumentId').value, 10) + 1)">+</button>
+                                </div>
+                            </td>
+                            <td id="bag-line-total-@line.InstrumentId" class="sv-price" style="color:var(--olive);">
+                                @line.LineTotal.ToString("N0") ₽
+                            </td>
+                            <td>
+                                <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" style="color:var(--danger);" onclick="removeBagLine(@line.InstrumentId)">✕</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <aside class="sv-card sv-card-pad">
+            <h3 style="font-size:1.22rem; margin-bottom:14px;">Итог корзины</h3>
+
+            <div style="padding:12px 14px; background:var(--surface-soft); border-radius:var(--radius-sm); margin-bottom:16px;">
+                <div id="bagFreeShipMsg" style="font-size:0.9rem;">
+                    @if (bag.MissingForFreeCourier > 0)
+                    {
+                        <span>До бесплатной доставки: <strong>@bag.MissingForFreeCourier.ToString("N0") ₽</strong></span>
+                    }
+                    else
+                    {
+                        <strong style="color:var(--olive);">Доставка бесплатна</strong>
+                    }
+                </div>
+                @{
+                    int pct = (int)Math.Min(100, Math.Round((bag.MerchandiseSum / bag.FreeCourierThreshold) * 100));
+                }
+                <div class="sv-progress-track">
+                    <div id="bagFreeShipBar" class="sv-progress-fill" style="width:@pct%"></div>
+                </div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+                <label class="sv-field-label">Промокод</label>
+                <div style="display:flex; gap:8px;">
+                    <input id="bagVoucherInput" type="text" class="sv-input sv-mono" placeholder="VINYL10" />
+                    <button type="button" class="sv-btn sv-btn-outline" onclick="previewBagVoucher()">Применить</button>
+                </div>
+                <div id="bagVoucherFeedback" style="font-size:0.88rem; margin-top:8px;"></div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                    @foreach (var v in Model.Vouchers)
+                    {
+                        <button type="button" class="sv-badge sv-badge-neutral" style="cursor:pointer;"
+                                onclick="document.getElementById('bagVoucherInput').value='@v.Code'; previewBagVoucher();"
+                                title="@v.Caption">@v.Code</button>
+                    }
+                </div>
+            </div>
+
+            <div style="border-top:1px solid var(--line); padding-top:14px; display:flex; flex-direction:column; gap:8px; font-size:0.95rem;">
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--ink-muted);">Позиции (<span id="bag-summary-units">@bag.TotalUnits шт.</span>):</span>
+                    <strong id="bag-summary-sum" class="sv-price">@bag.MerchandiseSum.ToString("N0") ₽</strong>
+                </div>
+                <div id="bagDiscountRow" style="display:none; justify-content:space-between; color:var(--olive);">
+                    <span>Скидка по промокоду:</span>
+                    <strong id="bagDiscountAmt" class="sv-price">−0 ₽</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="color:var(--ink-muted);">Доставка:</span>
+                    <strong id="bagShippingFee" class="sv-price">@(bag.CourierFee == 0 ? "Бесплатно" : $"{bag.CourierFee:N0} ₽")</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:1.25rem; font-weight:800; padding-top:10px; border-top:1px solid var(--line);">
+                    <span>Итого:</span>
+                    <span id="bagGrandTotal" class="sv-price" style="color:var(--olive);">@((bag.MerchandiseSum + bag.CourierFee).ToString("N0")) ₽</span>
+                </div>
+            </div>
+
+            <a id="bagCheckoutLink" href="/Checkout" class="sv-btn sv-btn-primary sv-btn-lg" style="width:100%; margin-top:16px;">
+                Перейти к оформлению →
+            </a>
+        </aside>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        let appliedVoucherCode = '';
+
+        function updateBagSummaryUi(merchSum, discount, fee, total) {
+            const feeEl = document.getElementById('bagShippingFee');
+            const totEl = document.getElementById('bagGrandTotal');
+            const discRow = document.getElementById('bagDiscountRow');
+            const discAmt = document.getElementById('bagDiscountAmt');
+            if (discRow && discAmt) {
+                discRow.style.display = discount > 0 ? 'flex' : 'none';
+                discAmt.textContent = '−' + formatRub(discount);
+            }
+            if (feeEl) feeEl.textContent = fee === 0 ? 'Бесплатно' : formatRub(fee);
+            if (totEl) totEl.textContent = formatRub(total);
+
+            const link = document.getElementById('bagCheckoutLink');
+            if (link) {
+                link.href = appliedVoucherCode ? `/Checkout?voucher=${encodeURIComponent(appliedVoucherCode)}` : '/Checkout';
+            }
+        }
+
+        function previewBagVoucher() {
+            const code = (document.getElementById('bagVoucherInput')?.value || '').trim();
+            const fd = new FormData();
+            fd.append('code', code);
+
+            vaultFetch('/api/bag/voucher', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(res => {
+                    const fb = document.getElementById('bagVoucherFeedback');
+                    if (res.ok) {
+                        appliedVoucherCode = res.code;
+                        if (fb) fb.innerHTML = `<span style="color:var(--olive); font-weight:700;">${escapeHtml(res.message)}</span>`;
+                        updateBagSummaryUi(res.subtotal, res.discount, res.courierFee, res.grandTotal);
+                    } else {
+                        appliedVoucherCode = '';
+                        if (fb) fb.innerHTML = `<span style="color:var(--danger);">${escapeHtml(res.message)}</span>`;
+                        updateBagSummaryUi(res.subtotal, 0, res.courierFee, res.grandTotal);
+                    }
+                });
+        }
+
+        document.addEventListener('sv:bag-changed', e => {
+            const d = e.detail;
+            const threshold = @bag.FreeCourierThreshold.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+            const pct = Math.min(100, Math.round((d.merchandiseSum / threshold) * 100));
+            const bar = document.getElementById('bagFreeShipBar');
+            const msg = document.getElementById('bagFreeShipMsg');
+            if (bar) bar.style.width = pct + '%';
+            if (msg) {
+                msg.innerHTML = d.missingForFree > 0
+                    ? `До бесплатной доставки: <strong>${formatRub(d.missingForFree)}</strong>`
+                    : `<strong style="color:var(--olive);">Бесплатная курьерская доставка активирована!</strong>`;
+            }
+            if (appliedVoucherCode) {
+                previewBagVoucher();
+            } else {
+                updateBagSummaryUi(d.merchandiseSum, 0, d.courierFee, d.merchandiseSum + d.courierFee);
+            }
+        });
+    </script>
+}

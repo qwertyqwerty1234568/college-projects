@@ -1,0 +1,65 @@
+@page
+@model SoundVault.Web.Pages.Orders.IndexModel
+@{
+    ViewData["Title"] = "Мои заказы";
+}
+
+<div class="sv-page-head">
+    <div>
+        <h1 class="sv-page-title">История заказов</h1>
+        <p class="sv-page-sub">Отслеживание статусов, повтор заказа и квитанции</p>
+    </div>
+    <a href="/" class="sv-btn sv-btn-outline sv-btn-sm">На витрину</a>
+</div>
+
+@if (Model.Orders.Count == 0)
+{
+    <div class="sv-card sv-card-pad" style="text-align:center; padding:48px 20px;">
+        <h3 style="margin-bottom:8px;">Заказов пока нет</h3>
+        <p style="color:var(--ink-muted); margin-bottom:16px;">Оформите первый заказ на витрине или войдите в аккаунт клиента.</p>
+        <div style="display:flex; gap:10px; justify-content:center;">
+            <a href="/" class="sv-btn sv-btn-primary">К инструментам</a>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a href="/Account/SignIn" class="sv-btn sv-btn-outline">Войти</a>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div style="display:flex; flex-direction:column; gap:14px;">
+        @foreach (var o in Model.Orders)
+        {
+            var badgeClass = o.CurrentStage == OrderStage.Cancelled ? "sv-badge-danger"
+                : (o.CurrentStage == OrderStage.Delivered ? "sv-badge-olive" : "sv-badge-ochre");
+
+            <div class="sv-card sv-card-pad">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                    <div>
+                        <strong class="sv-mono" style="font-size:1.1rem;">@o.ReferenceCode</strong>
+                        <span style="font-size:0.9rem; color:var(--ink-muted); margin-left:8px;">
+                            @o.PlacedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") • @o.DeliveryOption
+                        </span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span class="sv-badge @badgeClass">@o.CurrentStage</span>
+                        <strong class="sv-price" style="font-size:1.15rem;">@o.GrandTotal.ToString("N0") ₽</strong>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                    @foreach (var line in o.Lines)
+                    {
+                        <span class="sv-badge sv-badge-neutral">@line.Title × @line.Quantity</span>
+                    }
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="/Orders/Track/@o.Id" class="sv-btn sv-btn-primary sv-btn-sm">Детали и трекинг</a>
+                    <a href="/Lounge?order=@o.ReferenceCode" class="sv-btn sv-btn-outline sv-btn-sm">Чат по заказу</a>
+                </div>
+            </div>
+        }
+    </div>
+}

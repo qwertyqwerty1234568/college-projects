@@ -1,0 +1,188 @@
+@page
+@model SoundVault.Web.Pages.StudioAdmin.IndexModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Сводка студии";
+    var unanswered = Model.Reviews.Where(r => string.IsNullOrEmpty(r.StudioResponse)).Take(4).ToList();
+    var recentTickets = Model.SupportEntries.OrderByDescending(t => t.SentAt).Take(5).ToList();
+}
+
+<partial name="_StudioNav" />
+
+<div class="sv-grid-6" style="margin-bottom:22px;">
+    <div class="sv-card sv-card-pad">
+        <div style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:4px;">Выручка</div>
+        <div class="sv-price" style="font-size:1.35rem; color:var(--olive);">@Model.TotalRevenue.ToString("N0") ₽</div>
+    </div>
+    <div class="sv-card sv-card-pad">
+        <div style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:4px;">Заказов</div>
+        <div style="font-size:1.35rem; font-weight:800;">@Model.Orders.Count</div>
+    </div>
+    <div class="sv-card sv-card-pad">
+        <div style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:4px;">В работе</div>
+        <div style="font-size:1.35rem; font-weight:800; color:var(--ochre);">@Model.PendingCount</div>
+    </div>
+    <div class="sv-card sv-card-pad">
+        <div style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:4px;">Мало на складе</div>
+        <div style="font-size:1.35rem; font-weight:800; color:var(--terracotta);">@Model.LowStockCount</div>
+    </div>
+    <div class="sv-card sv-card-pad">
+        <div style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:4px;">Отзывы без ответа</div>
+        <div style="font-size:1.35rem; font-weight:800;">@Model.UnansweredReviewsCount</div>
+    </div>
+    <div class="sv-card sv-card-pad">
+        <div style="font-size:0.86rem; color:var(--ink-muted); margin-bottom:4px;">Открытые тикеты</div>
+        <div style="font-size:1.35rem; font-weight:800;">@Model.OpenTicketsCount</div>
+    </div>
+</div>
+
+<div class="sv-split-main" style="margin-bottom:20px;">
+    <section class="sv-card sv-card-pad">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div>
+                <h2 style="font-size:1.05rem;">Динамика выручки (10 дней)</h2>
+                <div style="font-size:0.78rem; color:var(--ink-muted);">Средний чек: <strong class="sv-mono">@Model.AvgOrder.ToString("N0") ₽</strong></div>
+            </div>
+        </div>
+        <div style="position:relative; height:250px; width:100%; min-width:0;"><canvas id="svRevenueChart"></canvas></div>
+    </section>
+
+    <section class="sv-card sv-card-pad">
+        <h2 style="font-size:1.05rem; margin-bottom:4px;">Доли разделов</h2>
+        <div style="font-size:0.78rem; color:var(--ink-muted); margin-bottom:12px;">Оборот по категориям</div>
+        <div style="position:relative; height:250px; width:100%; min-width:0;"><canvas id="svCategoryChart"></canvas></div>
+    </section>
+</div>
+
+<div class="sv-grid-2">
+    <section class="sv-card sv-card-pad">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h2 style="font-size:1.05rem;">Отзывы без ответа</h2>
+            <a href="/StudioAdmin/Reviews?filter=unanswered" style="font-size:0.82rem; color:var(--olive); font-weight:700;">Все →</a>
+        </div>
+        @if (unanswered.Count == 0)
+        {
+            <p style="color:var(--ink-muted); font-size:0.86rem; margin:0;">На все отзывы уже есть ответ модератора.</p>
+        }
+        else
+        {
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                @foreach (var r in unanswered)
+                {
+                    <div style="padding:12px; background:var(--surface-soft); border-radius:var(--radius-sm); border:1px solid var(--line);">
+                        <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:4px;">
+                            <strong>@r.InstrumentTitle</strong>
+                            <span style="color:var(--ochre); font-weight:800;">@r.Stars ★</span>
+                        </div>
+                        <div style="font-size:0.76rem; color:var(--ink-muted); margin-bottom:6px;">@r.AuthorName</div>
+                        <p style="font-size:0.84rem; margin:0 0 8px;">@r.Body</p>
+                        <form method="post" action="/StudioAdmin/Reviews?handler=Reply" style="display:flex; gap:6px;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="reviewId" value="@r.Id" />
+                            <input type="hidden" name="instrumentId" value="@r.InstrumentId" />
+                            <input type="hidden" name="returnTo" value="dashboard" />
+                            <input type="text" name="replyText" class="sv-input" style="padding:6px 10px; font-size:0.82rem;" placeholder="Ответ студии..." required />
+                            <button type="submit" class="sv-btn sv-btn-primary sv-btn-sm">Ответить</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="sv-card sv-card-pad">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h2 style="font-size:1.05rem;">Обращения по заказам</h2>
+            <a href="/Lounge" style="font-size:0.82rem; color:var(--olive); font-weight:700;">В лаунж →</a>
+        </div>
+        @if (recentTickets.Count == 0)
+        {
+            <p style="color:var(--ink-muted); font-size:0.86rem; margin:0;">Нет активных тикетов.</p>
+        }
+        else
+        {
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                @foreach (var t in recentTickets)
+                {
+                    <div style="padding:12px; background:var(--surface-soft); border-radius:var(--radius-sm); border:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                        <div style="min-width:0;">
+                            <div style="display:flex; gap:6px; align-items:center; margin-bottom:4px;">
+                                <strong class="sv-mono" style="font-size:0.82rem;">@t.OrderReference</strong>
+                                <span class="sv-badge @(t.IsClosed ? "sv-badge-olive" : "sv-badge-ochre")">@(t.IsClosed ? "Закрыт" : "Открыт")</span>
+                            </div>
+                            <div style="font-size:0.83rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@t.AuthorName: @t.Text</div>
+                        </div>
+                        <a href="/Lounge?order=@t.OrderReference" class="sv-btn sv-btn-outline sv-btn-sm">Открыть</a>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            const labels = @Html.Raw(JsonSerializer.Serialize(Model.DailyLabels));
+            const revenue = @Html.Raw(JsonSerializer.Serialize(Model.DailyRevenue));
+            const counts = @Html.Raw(JsonSerializer.Serialize(Model.DailyCounts));
+            const secLabels = @Html.Raw(JsonSerializer.Serialize(Model.SectionLabels));
+            const secRev = @Html.Raw(JsonSerializer.Serialize(Model.SectionRevenue));
+
+            const c1 = document.getElementById('svRevenueChart');
+            if (c1 && typeof Chart !== 'undefined') {
+                new Chart(c1, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Выручка',
+                            data: revenue,
+                            backgroundColor: '#3F5E45',
+                            borderRadius: 6,
+                            maxBarThickness: 28
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: ctx => `${formatRub(ctx.parsed.y)} (заказов: ${counts[ctx.dataIndex] || 0})`
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const c2 = document.getElementById('svCategoryChart');
+            if (c2 && typeof Chart !== 'undefined') {
+                new Chart(c2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: secLabels,
+                        datasets: [{
+                            data: secRev,
+                            backgroundColor: ['#3F5E45', '#C85A32', '#B87D24', '#6E8B74', '#8D6E63'],
+                            borderColor: '#FFFDF9',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '62%',
+                        layout: { padding: 4 },
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10, font: { size: 11 } } }
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
+}

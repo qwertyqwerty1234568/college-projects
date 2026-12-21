@@ -1,0 +1,70 @@
+@model InstrumentDetailModel
+@{
+    var inst = Model.Instrument;
+    ViewData["Title"] = inst.Title;
+}
+
+<nav class="sv-breadcrumbs">
+    <a href="/Catalog">Каталог</a> <span>/</span>
+    <a href="/Catalog?section=@Uri.EscapeDataString(inst.Section)">@inst.Section</a> <span>/</span>
+    <span style="color:var(--ink); font-weight:700;">@inst.Title</span>
+</nav>
+
+<div class="sv-item-hero">
+    <div class="sv-item-gallery">
+        <img src="@inst.ArtworkPath" alt="@inst.Title" />
+    </div>
+    <div class="sv-card sv-card-pad sv-item-buybox">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <span class="sv-badge sv-badge-neutral">@inst.Maker</span>
+            <span class="sv-badge sv-badge-neutral">@inst.GearType</span>
+            @if (inst.HasClearanceDiscount)
+            {
+                <span class="sv-badge sv-badge-terracotta">Уценка −30% (остаток @inst.StockUnits шт.)</span>
+            }
+            else if (inst.IsSoldOut)
+            {
+                <span class="sv-badge sv-badge-danger">Раскуплено</span>
+            }
+            else
+            {
+                <span class="sv-badge sv-badge-olive">В наличии: @inst.StockUnits шт.</span>
+            }
+        </div>
+
+        <h1 style="font-size:1.7rem; margin-bottom:10px;">@inst.Title</h1>
+        <p style="color:var(--ink-secondary); line-height:1.6; margin-bottom:18px;">@inst.EditorialNotes</p>
+
+        <div class="sv-item-pricebox">
+            <div>
+                @if (inst.HasClearanceDiscount)
+                {
+                    <div class="sv-price-old">@inst.BasePrice.ToString("N0") ₽</div>
+                    <div class="sv-price" style="font-size:2rem; color:var(--terracotta);">@inst.FinalPrice.ToString("N0") ₽</div>
+                }
+                else
+                {
+                    <div class="sv-price" style="font-size:2rem;">@inst.BasePrice.ToString("N0") ₽</div>
+                }
+            </div>
+            <button type="button" class="sv-like-pill sv-like-pill-lg @(Model.IsLiked ? "is-liked" : "")"
+                    data-like-id="@inst.Id" onclick="toggleLike(this, @inst.Id)">
+                <span class="js-like-icon">♥</span>
+                <span>Нравится</span>
+                <span class="js-like-count">@Model.LikesCount</span>
+            </button>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            @if (inst.IsSoldOut)
+            {
+                <button type="button" class="sv-btn sv-btn-terracotta sv-btn-lg" style="flex:1;" onclick="openWaitlistModal(@inst.Id)">Уведомить о поступлении</button>
+            }
+            else
+            {
+                <button type="button" class="sv-btn sv-btn-primary sv-btn-lg" style="flex:1;" onclick="addToBag(@inst.Id, 1)">Добавить в корзину</button>
+            }
+            <a href="/Showcase/Item/@inst.Id" class="sv-btn sv-btn-outline sv-btn-lg">Отзывы и полная карточка</a>
+        </div>
+    </div>
+</div>

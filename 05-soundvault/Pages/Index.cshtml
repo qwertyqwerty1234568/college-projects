@@ -1,0 +1,808 @@
+@page
+@model SoundVault.Web.Pages.IndexModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Витрина музыкальных инструментов и винила";
+    var selectedSection = string.IsNullOrWhiteSpace(Model.Section) ? "Все" : Model.Section;
+    var selectedGearType = string.IsNullOrWhiteSpace(Model.GearType) ? "Все" : Model.GearType;
+    var selectedSort = string.IsNullOrWhiteSpace(Model.Sort) ? "default" : Model.Sort;
+    var selectedUsage = string.IsNullOrWhiteSpace(Model.Usage) ? "Все" : Model.Usage;
+    int advCount = Model.ActiveFilterCount;
+    bool hasAnyFilter = selectedSection != "Все" || selectedGearType != "Все" || Model.Clearance ||
+                        !string.IsNullOrWhiteSpace(Model.Search) || advCount > 0;
+    var curMinPrice = Model.MinPrice ?? Model.PriceMinBound;
+    var curMaxPrice = Model.MaxPrice ?? Model.PriceMaxBound;
+    var facets = Model.Facets;
+}
+
+<section class="sv-hero">
+    <div>
+        <span class="sv-hero-eyebrow">Аналоговый и студийный шоурум</span>
+        <h1>Гитары, синтезаторы, мониторы и винил</h1>
+        <p class="sv-hero-desc">
+            Перед покупкой инструменты и акустику можно послушать в комнате на Покровке, 28. На позиции с остатком 1–2 штуки действует скидка 30%.
+        </p>
+        <div class="sv-hero-cta">
+            <a href="#showcase-grid" class="sv-btn sv-btn-terracotta sv-btn-lg">Каталог (@Model.TotalFiltered)</a>
+            <a href="/?clearance=true" class="sv-btn sv-btn-lg sv-hero-btn-ghost">
+                Уценка −30% (@Model.ClearanceCount)
+            </a>
+        </div>
+    </div>
+    <div class="sv-hero-aside">
+        <div class="sv-hero-row">
+            <span class="sv-hero-row-label">Шоурум</span>
+            <span class="sv-hero-row-val">Москва, Покровка, 28 · 11:00–21:00</span>
+        </div>
+        <div class="sv-hero-row">
+            <span class="sv-hero-row-label">Доставка</span>
+            <span class="sv-hero-row-val">От 6 000 ₽ бесплатно, иначе 550 ₽</span>
+        </div>
+        <div class="sv-hero-row">
+            <span class="sv-hero-row-label">Промокоды</span>
+            <span class="sv-hero-row-val sv-mono" style="font-size:0.88rem;">VINYL10 (−10%) · STUDIO15 (−15%)</span>
+        </div>
+    </div>
+</section>
+
+<section class="sv-studio-strip">
+    <div class="sv-studio-item">
+        <div class="sv-studio-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div>
+            <div class="sv-studio-item-title">Предпродажная проверка</div>
+            <div class="sv-studio-item-desc">Отстройка гитар и тест приборов перед выдачей</div>
+        </div>
+    </div>
+    <div class="sv-studio-item">
+        <div class="sv-studio-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        </div>
+        <div>
+            <div class="sv-studio-item-title">Доставка в кофрах</div>
+            <div class="sv-studio-item-desc">Фиксация дек, ламп и диафрагм при перевозке</div>
+        </div>
+    </div>
+    <div class="sv-studio-item">
+        <div class="sv-studio-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        </div>
+        <div>
+            <div class="sv-studio-item-title">Комната прослушивания</div>
+            <div class="sv-studio-item-desc">Сравнение мониторов и инструментов на месте</div>
+        </div>
+    </div>
+    <div class="sv-studio-item">
+        <div class="sv-studio-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div>
+            <div class="sv-studio-item-title">Консультация инженера</div>
+            <div class="sv-studio-item-desc">Подбор коммутации и тракта в чате с 11:00 до 21:00</div>
+        </div>
+    </div>
+</section>
+
+<div class="sv-chips-bar">
+    <a href="@Model.BuildFilterUrl(clearSection: true, clearGearType: true, clearance: false)"
+       class="sv-chip @(selectedSection == "Все" && !Model.Clearance ? "active" : "")">
+        Все разделы <span class="sv-chip-count">@Model.AllCatalogCount</span>
+    </a>
+    @foreach (var sec in Model.Sections)
+    {
+        var cnt = Model.SectionCounts.TryGetValue(sec, out var c) ? c : 0;
+        <a href="@Model.BuildFilterUrl(section: sec, clearGearType: true)"
+           class="sv-chip @(selectedSection == sec ? "active" : "")">
+            @sec <span class="sv-chip-count">@cnt</span>
+        </a>
+    }
+    <a href="@Model.BuildFilterUrl(clearance: !Model.Clearance)"
+       class="sv-chip sale-chip @(Model.Clearance ? "active" : "")">
+        Уценка −30% <span class="sv-chip-count">@Model.ClearanceCount</span>
+    </a>
+</div>
+
+<div class="sv-subchips-bar" aria-label="Точный тип оборудования">
+    <span class="sv-subchips-label">Тип товара:</span>
+    <a href="@Model.BuildFilterUrl(clearGearType: true)"
+       class="sv-subchip @(selectedGearType == "Все" ? "active" : "")">Все типы</a>
+    @foreach (var gt in facets.GearTypes.Where(x => x.Count > 0 || selectedGearType.Equals(x.Value, StringComparison.OrdinalIgnoreCase)))
+    {
+        <a href="@Model.BuildFilterUrl(gearType: gt.Value)"
+           class="sv-subchip @(selectedGearType.Equals(gt.Value, StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+            @gt.Value <span class="sv-chip-count">@gt.Count</span>
+        </a>
+    }
+</div>
+
+<div id="svFilterBackdrop" class="sv-backdrop" onclick="toggleFilterPanel(false)"></div>
+
+<div id="showcase-grid" class="sv-catalog-layout">
+    <aside id="svFilterPanel" class="sv-filter-sidebar" aria-label="Фильтры каталога">
+        <div class="sv-filter-panel-head">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <strong style="font-size:1.08rem;">Фильтры</strong>
+                @if (advCount > 0)
+                {
+                    <span class="sv-filter-badge">@advCount</span>
+                }
+            </div>
+            <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm sv-filter-close-btn" onclick="toggleFilterPanel(false)" aria-label="Закрыть фильтры">✕</button>
+        </div>
+
+        <form id="svAdvancedFilterForm" method="get" action="/" class="sv-filter-form">
+            @if (!string.IsNullOrEmpty(Model.Search)) { <input type="hidden" name="search" value="@Model.Search" /> }
+            @if (!string.IsNullOrEmpty(Model.Sort)) { <input type="hidden" name="sort" value="@Model.Sort" /> }
+
+            <div class="sv-filter-panel-body">
+                <!-- 1. Раздел и тип -->
+                <div class="sv-filter-group">
+                    <label class="sv-field-label" for="svFilterSectionSelect">Раздел каталога</label>
+                    <select id="svFilterSectionSelect" name="section" class="sv-select" data-facet-select="section">
+                        <option value="">Все разделы</option>
+                        @foreach (var sec in facets.Sections)
+                        {
+                            bool sel = selectedSection.Equals(sec.Value, StringComparison.OrdinalIgnoreCase);
+                            <option value="@sec.Value" selected="@sel" disabled="@(!sel && sec.Count == 0)" data-facet-option="@sec.Value">
+                                @sec.Value (@sec.Count)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="sv-filter-group">
+                    <label class="sv-field-label" for="svFilterGearTypeSelect">Точный тип товара</label>
+                    <select id="svFilterGearTypeSelect" name="gearType" class="sv-select" data-facet-select="gearType">
+                        <option value="">Все типы</option>
+                        @foreach (var gt in facets.GearTypes)
+                        {
+                            bool sel = selectedGearType.Equals(gt.Value, StringComparison.OrdinalIgnoreCase);
+                            bool hideOpt = !sel && gt.Count == 0;
+                            <option value="@gt.Value" selected="@sel" disabled="@hideOpt" hidden="@hideOpt" data-facet-option="@gt.Value">
+                                @gt.Value (@gt.Count)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- 2. Цена -->
+                <div class="sv-filter-group">
+                    <div class="sv-filter-block-head">
+                        <span class="sv-field-label" style="margin:0;">Цена (₽)</span>
+                    </div>
+                    <div class="sv-price-presets" style="margin-bottom:10px;">
+                        <button type="button" class="sv-preset-btn" onclick="applyPricePreset(0, 30000)">до 30 тыс.</button>
+                        <button type="button" class="sv-preset-btn" onclick="applyPricePreset(30000, 80000)">30–80 тыс.</button>
+                        <button type="button" class="sv-preset-btn" onclick="applyPricePreset(80000, 150000)">80–150 тыс.</button>
+                        <button type="button" class="sv-preset-btn" onclick="applyPricePreset(150000, @Model.PriceMaxBound.ToString("0", CultureInfo.InvariantCulture))">от 150 тыс.</button>
+                    </div>
+
+                    <div class="sv-range-wrap" data-min="@Model.PriceMinBound.ToString("0", CultureInfo.InvariantCulture)" data-max="@Model.PriceMaxBound.ToString("0", CultureInfo.InvariantCulture)">
+                        <div class="sv-range-track"><div id="svRangeFill" class="sv-range-fill"></div></div>
+                        <input type="range" id="svRangeMin" class="sv-range-input"
+                               min="@Model.PriceMinBound.ToString("0", CultureInfo.InvariantCulture)"
+                               max="@Model.PriceMaxBound.ToString("0", CultureInfo.InvariantCulture)"
+                               step="1000"
+                               value="@curMinPrice.ToString("0", CultureInfo.InvariantCulture)" />
+                        <input type="range" id="svRangeMax" class="sv-range-input"
+                               min="@Model.PriceMinBound.ToString("0", CultureInfo.InvariantCulture)"
+                               max="@Model.PriceMaxBound.ToString("0", CultureInfo.InvariantCulture)"
+                               step="1000"
+                               value="@curMaxPrice.ToString("0", CultureInfo.InvariantCulture)" />
+                    </div>
+
+                    <div class="sv-price-inputs-row">
+                        <input type="number" id="svInputMinPrice" name="minPrice" class="sv-input sv-price" min="0" step="500"
+                               style="font-weight:600; font-size:0.92rem;"
+                               value="@(Model.MinPrice?.ToString("0.##", CultureInfo.InvariantCulture))"
+                               placeholder="от @Model.PriceMinBound.ToString("N0")" />
+                        <input type="number" id="svInputMaxPrice" name="maxPrice" class="sv-input sv-price" min="0" step="500"
+                               style="font-weight:600; font-size:0.92rem;"
+                               value="@(Model.MaxPrice?.ToString("0.##", CultureInfo.InvariantCulture))"
+                               placeholder="до @Model.PriceMaxBound.ToString("N0")" />
+                    </div>
+                </div>
+
+                <!-- 3. Бренды -->
+                <div class="sv-filter-group">
+                    <label class="sv-field-label">Бренды</label>
+                    <div class="sv-pill-group sv-pill-scroll" data-facet-group="makers">
+                        @foreach (var m in facets.Makers)
+                        {
+                            bool isChecked = Model.SelectedMakers.Contains(m.Value);
+                            bool isHidden = !isChecked && m.Count == 0;
+                            <label class="sv-filter-pill @(m.Count == 0 ? "is-disabled" : "") @(isHidden ? "is-hidden-facet" : "")"
+                                   data-facet-pill="makers" data-facet-value="@m.Value">
+                                <input type="checkbox" name="makers" value="@m.Value" checked="@isChecked" disabled="@(m.Count == 0 && !isChecked)" />
+                                <span>@m.Value <small data-facet-count>@m.Count</small></span>
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <!-- 4. Год выпуска -->
+                <div class="sv-filter-group">
+                    <label class="sv-field-label">Год выпуска</label>
+                    <div class="sv-pill-group" data-facet-group="years">
+                        @foreach (var y in facets.Years)
+                        {
+                            int.TryParse(y.Value, out var yr);
+                            bool isChecked = Model.SelectedYears.Contains(yr);
+                            bool isHidden = !isChecked && y.Count == 0;
+                            <label class="sv-filter-pill @(y.Count == 0 ? "is-disabled" : "") @(isHidden ? "is-hidden-facet" : "")"
+                                   data-facet-pill="years" data-facet-value="@y.Value">
+                                <input type="checkbox" name="years" value="@y.Value" checked="@isChecked" disabled="@(y.Count == 0 && !isChecked)" />
+                                <span>@y.Value <small data-facet-count>@y.Count</small></span>
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <!-- 5. Минимальная оценка -->
+                <div class="sv-filter-group">
+                    <label class="sv-field-label">Минимальный рейтинг</label>
+                    <div class="sv-pill-group">
+                        <label class="sv-filter-pill">
+                            <input type="radio" name="minRating" value="" checked="@(!Model.MinRating.HasValue || Model.MinRating == 0)" />
+                            <span>Любой</span>
+                        </label>
+                        <label class="sv-filter-pill @(facets.Rating4Count == 0 && Model.MinRating != 4 ? "is-disabled" : "")" data-facet-pill="rating4">
+                            <input type="radio" name="minRating" value="4" checked="@(Model.MinRating == 4)" disabled="@(facets.Rating4Count == 0 && Model.MinRating != 4)" />
+                            <span>★ 4+ <small data-facet-count>@facets.Rating4Count</small></span>
+                        </label>
+                        <label class="sv-filter-pill @(facets.Rating5Count == 0 && Model.MinRating != 5 ? "is-disabled" : "")" data-facet-pill="rating5">
+                            <input type="radio" name="minRating" value="5" checked="@(Model.MinRating == 5)" disabled="@(facets.Rating5Count == 0 && Model.MinRating != 5)" />
+                            <span>★ 5.0 <small data-facet-count>@facets.Rating5Count</small></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 6. Наличие и скидки -->
+                <div class="sv-filter-group">
+                    <label class="sv-field-label">Наличие и акции</label>
+                    <div class="sv-pill-group">
+                        <label class="sv-filter-pill @(facets.AvailableCount == 0 && !Model.Available ? "is-disabled" : "")" data-facet-pill="available">
+                            <input type="checkbox" name="available" value="true" checked="@Model.Available" disabled="@(facets.AvailableCount == 0 && !Model.Available)" />
+                            <span>Только в наличии <small data-facet-count>@facets.AvailableCount</small></span>
+                        </label>
+                        <label class="sv-filter-pill @(facets.ClearanceCount == 0 && !Model.Clearance ? "is-disabled" : "")" data-facet-pill="clearance">
+                            <input type="checkbox" name="clearance" value="true" checked="@Model.Clearance" disabled="@(facets.ClearanceCount == 0 && !Model.Clearance)" />
+                            <span>Скидка −30% <small data-facet-count>@facets.ClearanceCount</small></span>
+                        </label>
+                        <label class="sv-filter-pill @(facets.SpotlightCount == 0 && !Model.Spotlight ? "is-disabled" : "")" data-facet-pill="spotlight">
+                            <input type="checkbox" name="spotlight" value="true" checked="@Model.Spotlight" disabled="@(facets.SpotlightCount == 0 && !Model.Spotlight)" />
+                            <span>Выбор студии <small data-facet-count>@facets.SpotlightCount</small></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 7. Сценарий -->
+                <div class="sv-filter-group">
+                    <label class="sv-field-label">Сценарий</label>
+                    <div class="sv-pill-group" data-facet-group="usage">
+                        <label class="sv-filter-pill">
+                            <input type="radio" name="usage" value="" checked="@(selectedUsage == "Все")" />
+                            <span>Любой</span>
+                        </label>
+                        @foreach (var u in facets.Usages)
+                        {
+                            bool isChecked = selectedUsage.Equals(u.Value, StringComparison.OrdinalIgnoreCase);
+                            bool isHidden = !isChecked && u.Count == 0;
+                            <label class="sv-filter-pill @(u.Count == 0 ? "is-disabled" : "") @(isHidden ? "is-hidden-facet" : "")"
+                                   data-facet-pill="usage" data-facet-value="@u.Value">
+                                <input type="radio" name="usage" value="@u.Value" checked="@isChecked" disabled="@(u.Count == 0 && !isChecked)" />
+                                <span>@u.Value <small data-facet-count>@u.Count</small></span>
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <!-- 8. Теги -->
+                <div class="sv-filter-group">
+                    <label class="sv-field-label">Особенности и теги</label>
+                    <div class="sv-pill-group sv-pill-scroll" data-facet-group="tags">
+                        @foreach (var t in facets.Tags)
+                        {
+                            bool isChecked = Model.SelectedTags.Contains(t.Value);
+                            bool isHidden = !isChecked && t.Count == 0;
+                            <label class="sv-filter-pill @(t.Count == 0 ? "is-disabled" : "") @(isHidden ? "is-hidden-facet" : "")"
+                                   data-facet-pill="tags" data-facet-value="@t.Value">
+                                <input type="checkbox" name="tags" value="@t.Value" checked="@isChecked" disabled="@(t.Count == 0 && !isChecked)" />
+                                <span>#@t.Value <small data-facet-count>@t.Count</small></span>
+                            </label>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="sv-filter-footer">
+                <a href="/" class="sv-btn sv-btn-outline sv-btn-sm">Сбросить</a>
+                <button type="submit" id="svFilterApplyBtn" class="sv-btn sv-btn-primary" style="flex:1;">
+                    Показать (@Model.TotalFiltered)
+                </button>
+            </div>
+        </form>
+    </aside>
+
+    <div class="sv-catalog-main">
+        <div class="sv-toolbar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="svFilterToggleBtn"
+                        class="sv-btn @(advCount > 0 ? "sv-btn-primary" : "sv-btn-outline") sv-btn-sm sv-mobile-filter-btn"
+                        onclick="toggleFilterPanel(true)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                    <span>Фильтры</span>
+                    @if (advCount > 0)
+                    {
+                        <span class="sv-filter-badge">@advCount</span>
+                    }
+                </button>
+
+                <span style="font-size:0.95rem; color:var(--ink-muted);">Найдено:</span>
+                <strong style="font-size:1rem; font-variant-numeric:tabular-nums;">@Model.TotalFiltered</strong>
+
+                <div class="sv-quick-toggles">
+                    <a href="@Model.BuildFilterUrl(available: !Model.Available)"
+                       class="sv-quick-pill @(Model.Available ? "active" : "")">
+                        В наличии
+                    </a>
+                    <a href="@Model.BuildFilterUrl(spotlight: !Model.Spotlight)"
+                       class="sv-quick-pill @(Model.Spotlight ? "active" : "")">
+                        Выбор студии
+                    </a>
+                    <a href="@(Model.MinRating == 4 ? Model.BuildFilterUrl(clearRating: true) : Model.BuildFilterUrl(minRating: 4))"
+                       class="sv-quick-pill @(Model.MinRating >= 4 ? "active" : "")">
+                        ★ 4+
+                    </a>
+                </div>
+            </div>
+
+            <form method="get" action="/" style="display:inline-flex; align-items:center; gap:6px;">
+                @if (!string.IsNullOrEmpty(Model.Section)) { <input type="hidden" name="section" value="@Model.Section" /> }
+                @if (!string.IsNullOrEmpty(Model.GearType)) { <input type="hidden" name="gearType" value="@Model.GearType" /> }
+                @foreach (var m in Model.SelectedMakers) { <input type="hidden" name="makers" value="@m" /> }
+                @foreach (var y in Model.SelectedYears) { <input type="hidden" name="years" value="@y" /> }
+                @foreach (var t in Model.SelectedTags) { <input type="hidden" name="tags" value="@t" /> }
+                @if (!string.IsNullOrEmpty(Model.Search)) { <input type="hidden" name="search" value="@Model.Search" /> }
+                @if (!string.IsNullOrEmpty(Model.Usage)) { <input type="hidden" name="usage" value="@Model.Usage" /> }
+                @if (Model.Clearance) { <input type="hidden" name="clearance" value="true" /> }
+                @if (Model.Available) { <input type="hidden" name="available" value="true" /> }
+                @if (Model.Spotlight) { <input type="hidden" name="spotlight" value="true" /> }
+                @if (Model.MinRating.HasValue) { <input type="hidden" name="minRating" value="@Model.MinRating.Value" /> }
+                @if (Model.MinPrice.HasValue) { <input type="hidden" name="minPrice" value="@Model.MinPrice.Value.ToString("0.##", CultureInfo.InvariantCulture)" /> }
+                @if (Model.MaxPrice.HasValue) { <input type="hidden" name="maxPrice" value="@Model.MaxPrice.Value.ToString("0.##", CultureInfo.InvariantCulture)" /> }
+
+                <select name="sort" class="sv-select" style="width:auto; padding:8px 36px 8px 14px; font-size:0.92rem;" onchange="this.form.submit()">
+                    <option value="default" selected="@(selectedSort == "default")">Сортировка: рекомендуемые</option>
+                    <option value="newest" selected="@(selectedSort == "newest")">Сначала новинки</option>
+                    <option value="price_asc" selected="@(selectedSort == "price_asc")">Сначала дешевле</option>
+                    <option value="price_desc" selected="@(selectedSort == "price_desc")">Сначала дороже</option>
+                    <option value="rating" selected="@(selectedSort == "rating")">По рейтингу</option>
+                    <option value="discount" selected="@(selectedSort == "discount")">Сначала со скидкой</option>
+                    <option value="reviews" selected="@(selectedSort == "reviews")">По числу отзывов</option>
+                    <option value="name_asc" selected="@(selectedSort == "name_asc")">По названию (А–Я)</option>
+                </select>
+            </form>
+        </div>
+
+        @if (hasAnyFilter)
+        {
+            <div class="sv-active-filters" aria-label="Активные фильтры">
+                @if (!string.IsNullOrWhiteSpace(Model.Search))
+                {
+                    <a href="@Model.BuildFilterUrl(clearSearch: true)" class="sv-active-tag">
+                        Поиск: «@Model.Search» <span>✕</span>
+                    </a>
+                }
+                @if (selectedSection != "Все")
+                {
+                    <a href="@Model.BuildFilterUrl(clearSection: true, clearGearType: true)" class="sv-active-tag">
+                        Раздел: @selectedSection <span>✕</span>
+                    </a>
+                }
+                @if (selectedGearType != "Все")
+                {
+                    <a href="@Model.BuildFilterUrl(clearGearType: true)" class="sv-active-tag">
+                        Тип: @selectedGearType <span>✕</span>
+                    </a>
+                }
+                @foreach (var m in Model.SelectedMakers)
+                {
+                    <a href="@Model.BuildFilterUrl(removeMaker: m)" class="sv-active-tag">
+                        Бренд: @m <span>✕</span>
+                    </a>
+                }
+                @foreach (var y in Model.SelectedYears.OrderByDescending(x => x))
+                {
+                    <a href="@Model.BuildFilterUrl(removeYear: y)" class="sv-active-tag">
+                        Год: @y <span>✕</span>
+                    </a>
+                }
+                @if (Model.MinPrice.HasValue || Model.MaxPrice.HasValue)
+                {
+                    var pLabel = $"{(Model.MinPrice ?? 0):N0} – {(Model.MaxPrice ?? Model.PriceMaxBound):N0} ₽";
+                    <a href="@Model.BuildFilterUrl(clearPrice: true)" class="sv-active-tag">
+                        Цена: @pLabel <span>✕</span>
+                    </a>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.Usage))
+                {
+                    <a href="@Model.BuildFilterUrl(clearUsage: true)" class="sv-active-tag">
+                        Сценарий: @Model.Usage <span>✕</span>
+                    </a>
+                }
+                @if (Model.MinRating.HasValue && Model.MinRating.Value > 0)
+                {
+                    <a href="@Model.BuildFilterUrl(clearRating: true)" class="sv-active-tag">
+                        Рейтинг: ★ @Model.MinRating.Value+ <span>✕</span>
+                    </a>
+                }
+                @if (Model.Clearance)
+                {
+                    <a href="@Model.BuildFilterUrl(clearance: false)" class="sv-active-tag is-sale">
+                        Уценка −30% <span>✕</span>
+                    </a>
+                }
+                @if (Model.Available)
+                {
+                    <a href="@Model.BuildFilterUrl(available: false)" class="sv-active-tag">
+                        Только в наличии <span>✕</span>
+                    </a>
+                }
+                @if (Model.Spotlight)
+                {
+                    <a href="@Model.BuildFilterUrl(spotlight: false)" class="sv-active-tag">
+                        Выбор студии <span>✕</span>
+                    </a>
+                }
+                @foreach (var t in Model.SelectedTags)
+                {
+                    <a href="@Model.BuildFilterUrl(removeTag: t)" class="sv-active-tag">
+                        #@t <span>✕</span>
+                    </a>
+                }
+                <a href="/" class="sv-active-reset">Сбросить всё</a>
+            </div>
+        }
+
+        @if (Model.Items.Count == 0)
+        {
+            <div class="sv-card sv-card-pad" style="text-align:center; padding:48px 20px;">
+                <h3 style="margin-bottom:8px;">По выбранным фильтрам ничего не нашлось</h3>
+                <p style="color:var(--ink-muted); margin-bottom:18px;">Попробуйте ослабить часть условий или сбросить фильтры.</p>
+                <a href="/" class="sv-btn sv-btn-primary">Показать весь каталог</a>
+            </div>
+        }
+        else
+        {
+            <div class="sv-gear-grid">
+                @foreach (var item in Model.Items)
+                {
+                    <article class="sv-gear-card">
+                        <div class="sv-gear-media">
+                            <a href="/Showcase/Item/@item.Id" style="display:contents;">
+                                <img src="@item.ArtworkPath" alt="@item.Title" loading="lazy" decoding="async" />
+                            </a>
+
+                            <div class="sv-gear-badges">
+                                @if (item.HasClearanceDiscount)
+                                {
+                                    <span class="sv-badge sv-badge-terracotta">−@item.DiscountRate% · @item.StockUnits шт.</span>
+                                }
+                                else if (item.IsSoldOut)
+                                {
+                                    <span class="sv-badge sv-badge-neutral">Ожидается поставка</span>
+                                }
+                                else if (item.IsSpotlight)
+                                {
+                                    <span class="sv-badge sv-badge-olive">Выбор студии</span>
+                                }
+                            </div>
+
+                            <div class="sv-gear-float-actions">
+                                <button type="button"
+                                        class="sv-icon-circle @(item.IsBookmarked ? "is-fav" : "")"
+                                        data-bookmark-id="@item.Id"
+                                        onclick="toggleBookmark(this, @item.Id)"
+                                        title="В избранное">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="@(item.IsBookmarked ? "currentColor" : "none")" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                                </button>
+                                <button type="button"
+                                        class="sv-icon-circle @(item.IsInVersus ? "is-cmp" : "")"
+                                        data-versus-id="@item.Id"
+                                        data-gear-type="@item.GearType"
+                                        onclick="toggleVersus(this, @item.Id)"
+                                        title="Сравнить (@item.GearType)">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.17-2.83L3 3"/><path d="m15 9 6-6"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="sv-gear-body">
+                            <div class="sv-gear-meta">
+                                <span class="sv-gear-meta-text" title="@item.Maker · @item.GearType · @item.ReleaseYear">@item.Maker · @item.GearType · @item.ReleaseYear</span>
+                                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                                    @if (item.ReviewsTotal > 0)
+                                    {
+                                        <span class="sv-gear-rating">★ @item.AverageStars (@item.ReviewsTotal)</span>
+                                    }
+                                    <button type="button"
+                                            class="sv-like-pill @(item.IsLiked ? "is-liked" : "")"
+                                            data-like-id="@item.Id"
+                                            onclick="toggleLike(this, @item.Id)"
+                                            title="Нравится">
+                                        <span class="js-like-icon">♥</span>
+                                        <span class="js-like-count">@item.LikesCount</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <a href="/Showcase/Item/@item.Id" class="sv-gear-title">@item.Title</a>
+                            <p class="sv-gear-summary">@item.Summary</p>
+
+                            @if (item.Tags.Count > 0)
+                            {
+                                <div class="sv-card-tags">
+                                    @foreach (var tag in item.Tags.Take(3))
+                                    {
+                                        <span class="sv-card-tag">@tag</span>
+                                    }
+                                </div>
+                            }
+
+                            <div class="sv-gear-foot">
+                                <div class="sv-gear-price-stack">
+                                    @if (item.HasClearanceDiscount)
+                                    {
+                                        <div class="sv-price-old">@item.BasePrice.ToString("N0") ₽</div>
+                                        <div class="sv-price sv-gear-price-cur" style="color:var(--terracotta);">@item.FinalPrice.ToString("N0") ₽</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="sv-price sv-gear-price-cur">@item.BasePrice.ToString("N0") ₽</div>
+                                    }
+                                </div>
+
+                                @if (item.IsSoldOut)
+                                {
+                                    <button type="button" class="sv-btn sv-btn-outline sv-btn-sm" onclick="openWaitlistModal(@item.Id)">Оповестить</button>
+                                }
+                                else
+                                {
+                                    <button type="button" class="sv-btn sv-btn-primary sv-btn-sm" onclick="addToBag(@item.Id, 1)">В корзину</button>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <div style="display:flex; justify-content:center; gap:10px; margin-top:28px;">
+                    @for (int p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <a href="@Model.BuildFilterUrl(pageNum: p)"
+                           class="sv-btn @(p == Model.PageNum ? "sv-btn-primary" : "sv-btn-outline")" style="min-width:44px; padding:10px 14px;">@p</a>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<div id="svRecentlyViewedHome"></div>
+
+@section Scripts {
+    <script>
+        function toggleFilterPanel(forceOpen) {
+            const panel = document.getElementById('svFilterPanel');
+            const bd = document.getElementById('svFilterBackdrop');
+            if (!panel) return;
+            const open = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('open');
+            panel.classList.toggle('open', open);
+            if (bd) bd.classList.toggle('open', open);
+        }
+
+        function syncPriceRangeUI() {
+            const wrap = document.querySelector('.sv-range-wrap');
+            const rMin = document.getElementById('svRangeMin');
+            const rMax = document.getElementById('svRangeMax');
+            const fill = document.getElementById('svRangeFill');
+            if (!wrap || !rMin || !rMax || !fill) return;
+            const boundMin = parseFloat(wrap.dataset.min || '0');
+            const boundMax = parseFloat(wrap.dataset.max || '350000');
+            const span = Math.max(1, boundMax - boundMin);
+            const v1 = Math.min(parseFloat(rMin.value), parseFloat(rMax.value));
+            const v2 = Math.max(parseFloat(rMin.value), parseFloat(rMax.value));
+            const left = ((v1 - boundMin) / span) * 100;
+            const right = ((v2 - boundMin) / span) * 100;
+            fill.style.left = left + '%';
+            fill.style.width = Math.max(0, right - left) + '%';
+        }
+
+        function applyPricePreset(minVal, maxVal) {
+            const iMin = document.getElementById('svInputMinPrice');
+            const iMax = document.getElementById('svInputMaxPrice');
+            const rMin = document.getElementById('svRangeMin');
+            const rMax = document.getElementById('svRangeMax');
+            if (iMin) iMin.value = minVal > 0 ? minVal : '';
+            if (iMax) iMax.value = maxVal;
+            if (rMin) rMin.value = minVal;
+            if (rMax) rMax.value = maxVal;
+            syncPriceRangeUI();
+            refreshCrossFacets(30);
+        }
+
+        let _facetTimer = null;
+        function buildFilterParams() {
+            const form = document.getElementById('svAdvancedFilterForm');
+            const params = new URLSearchParams();
+            if (!form) return params;
+            const fd = new FormData(form);
+            for (const [k, v] of fd.entries()) {
+                if (v !== '') params.append(k, v);
+            }
+            return params;
+        }
+
+        function applyFacetsToForm(facets, pass = 0) {
+            const form = document.getElementById('svAdvancedFilterForm');
+            const btn = document.getElementById('svFilterApplyBtn');
+            if (!form || !facets) return;
+
+            if (btn && typeof facets.totalCount === 'number') {
+                btn.textContent = `Показать (${facets.totalCount})`;
+            }
+
+            let changedSelection = false;
+
+            function syncSelect(selectName, list, hideZero) {
+                const sel = form.querySelector(`select[name="${selectName}"]`);
+                if (!sel || !Array.isArray(list)) return;
+                const map = new Map(list.map(x => [x.value.toLowerCase(), x.count]));
+                Array.from(sel.options).forEach(opt => {
+                    if (!opt.value) return;
+                    const cnt = map.get(opt.value.toLowerCase()) ?? 0;
+                    opt.textContent = `${opt.value} (${cnt})`;
+                    const disable = cnt === 0;
+                    if (opt.selected && disable) {
+                        opt.selected = false;
+                        sel.value = '';
+                        changedSelection = true;
+                    }
+                    opt.disabled = disable;
+                    opt.hidden = hideZero && disable;
+                });
+            }
+
+            function syncPillGroup(groupName, list, hideZero) {
+                const container = form.querySelector(`[data-facet-group="${groupName}"]`);
+                if (!container || !Array.isArray(list)) return;
+                const map = new Map(list.map(x => [x.value.toLowerCase(), x.count]));
+                container.querySelectorAll('[data-facet-pill]').forEach(pill => {
+                    const val = (pill.dataset.facetValue || '').toLowerCase();
+                    const cnt = map.get(val) ?? 0;
+                    const input = pill.querySelector('input');
+                    const small = pill.querySelector('[data-facet-count]');
+                    if (small) small.textContent = cnt;
+
+                    if (input && input.checked && cnt === 0) {
+                        input.checked = false;
+                        changedSelection = true;
+                    }
+
+                    const isDisabled = cnt === 0;
+                    if (input) input.disabled = isDisabled && !(input && input.checked);
+                    pill.classList.toggle('is-disabled', isDisabled);
+                    pill.classList.toggle('is-hidden-facet', hideZero && isDisabled && !(input && input.checked));
+                });
+            }
+
+            function syncSinglePill(pillKey, count) {
+                const pill = form.querySelector(`[data-facet-pill="${pillKey}"]`);
+                if (!pill) return;
+                const input = pill.querySelector('input');
+                const small = pill.querySelector('[data-facet-count]');
+                if (small) small.textContent = count;
+                if (input && input.checked && count === 0) {
+                    input.checked = false;
+                    changedSelection = true;
+                }
+                const isDisabled = count === 0 && !(input && input.checked);
+                if (input) input.disabled = isDisabled;
+                pill.classList.toggle('is-disabled', count === 0);
+            }
+
+            syncSelect('section', facets.sections, false);
+            syncSelect('gearType', facets.gearTypes, true);
+            syncPillGroup('makers', facets.makers, true);
+            syncPillGroup('years', facets.years, true);
+            syncPillGroup('usage', facets.usage ? facets.usage : facets.usages, true);
+            syncPillGroup('tags', facets.tags, true);
+
+            syncSinglePill('rating4', facets.rating4Count ?? 0);
+            syncSinglePill('rating5', facets.rating5Count ?? 0);
+            syncSinglePill('available', facets.availableCount ?? 0);
+            syncSinglePill('clearance', facets.clearanceCount ?? 0);
+            syncSinglePill('spotlight', facets.spotlightCount ?? 0);
+
+            // If incompatible checked options were cleared automatically, re-query once so counts stay exact
+            if (changedSelection && pass < 2) {
+                fetch('/api/showcase/facets?' + buildFilterParams().toString())
+                    .then(r => r.json())
+                    .then(nextFacets => applyFacetsToForm(nextFacets, pass + 1))
+                    .catch(() => { });
+            }
+        }
+
+        function refreshCrossFacets(delayMs = 40) {
+            clearTimeout(_facetTimer);
+            _facetTimer = setTimeout(() => {
+                const params = buildFilterParams();
+                fetch('/api/showcase/facets?' + params.toString())
+                    .then(r => r.json())
+                    .then(facets => applyFacetsToForm(facets, 0))
+                    .catch(() => { });
+            }, delayMs);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderRecentlyViewedStrip('svRecentlyViewedHome');
+
+            const rMin = document.getElementById('svRangeMin');
+            const rMax = document.getElementById('svRangeMax');
+            const iMin = document.getElementById('svInputMinPrice');
+            const iMax = document.getElementById('svInputMaxPrice');
+            const form = document.getElementById('svAdvancedFilterForm');
+
+            if (rMin && rMax && iMin && iMax) {
+                rMin.addEventListener('input', () => {
+                    if (parseFloat(rMin.value) > parseFloat(rMax.value)) {
+                        rMin.value = rMax.value;
+                    }
+                    iMin.value = rMin.value;
+                    syncPriceRangeUI();
+                    refreshCrossFacets(100);
+                });
+
+                rMax.addEventListener('input', () => {
+                    if (parseFloat(rMax.value) < parseFloat(rMin.value)) {
+                        rMax.value = rMin.value;
+                    }
+                    iMax.value = rMax.value;
+                    syncPriceRangeUI();
+                    refreshCrossFacets(100);
+                });
+
+                iMin.addEventListener('input', () => {
+                    const val = parseFloat(iMin.value || rMin.min);
+                    if (!isNaN(val)) rMin.value = Math.min(val, parseFloat(rMax.value));
+                    syncPriceRangeUI();
+                    refreshCrossFacets(140);
+                });
+
+                iMax.addEventListener('input', () => {
+                    const val = parseFloat(iMax.value || rMax.max);
+                    if (!isNaN(val)) rMax.value = Math.max(val, parseFloat(rMin.value));
+                    syncPriceRangeUI();
+                    refreshCrossFacets(140);
+                });
+
+                syncPriceRangeUI();
+            }
+
+            if (form) {
+                form.addEventListener('change', (e) => {
+                    if (e.target && e.target.type !== 'range') {
+                        refreshCrossFacets(20);
+                    }
+                });
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') toggleFilterPanel(false);
+            });
+        });
+    </script>
+}

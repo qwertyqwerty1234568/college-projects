@@ -1,0 +1,66 @@
+@page
+@model SoundVault.Web.Pages.Account.RecoverModel
+@{
+    ViewData["Title"] = "Сброс пароля";
+}
+
+<div class="sv-card sv-auth-card sv-auth-card--narrow">
+    <div class="sv-auth-head">
+        <span class="sv-auth-eyebrow">Доступ к кабинету</span>
+        <h1>Восстановление пароля</h1>
+        <p class="sv-auth-sub">Укажите Email от аккаунта клиента и задайте новый пароль</p>
+    </div>
+
+    <form method="post" novalidate data-sv-validate>
+        <div asp-validation-summary="ModelOnly" class="sv-validation-box"></div>
+
+        <div class="sv-field">
+            <label class="sv-field-label" asp-for="Input.Email">Регистрационный Email</label>
+            <input asp-for="Input.Email" class="sv-input" type="email" autocomplete="email" placeholder="listener@soundvault.local" />
+            <span asp-validation-for="Input.Email" class="sv-field-error"></span>
+        </div>
+
+        <div class="sv-field">
+            <label class="sv-field-label" asp-for="Input.NewPassword">Новый пароль</label>
+            <div class="sv-password-wrap">
+                <input asp-for="Input.NewPassword" class="sv-input" autocomplete="new-password" data-pw-rules="svRecoverPwRules" placeholder="••••••••" />
+                <button type="button" class="sv-password-toggle" data-toggle-password aria-label="Показать пароль" aria-pressed="false">
+                    <svg data-eye width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg data-eye-off width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+            </div>
+            <div class="sv-pw-rules" id="svRecoverPwRules" style="margin-bottom:4px;">
+                <span class="sv-pw-rule" data-rule="len">6+ символов</span>
+                <span class="sv-pw-rule" data-rule="letter">Буква</span>
+                <span class="sv-pw-rule" data-rule="digit">Цифра</span>
+            </div>
+            <span asp-validation-for="Input.NewPassword" class="sv-field-error"></span>
+        </div>
+
+        <div class="sv-field">
+            <label class="sv-field-label" asp-for="Input.ConfirmPassword">Повторите пароль</label>
+            <div class="sv-password-wrap">
+                <input asp-for="Input.ConfirmPassword" class="sv-input" autocomplete="new-password" placeholder="••••••••" />
+                <button type="button" class="sv-password-toggle" data-toggle-password aria-label="Показать пароль" aria-pressed="false">
+                    <svg data-eye width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg data-eye-off width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                </button>
+            </div>
+            <span asp-validation-for="Input.ConfirmPassword" class="sv-field-error"></span>
+        </div>
+
+        <div class="sv-auth-note">
+            Восстановление работает для клиентских аккаунтов. Сотрудникам для смены пароля нужно обратиться к админу.
+        </div>
+
+        <button type="submit" class="sv-btn sv-btn-primary sv-btn-lg" style="width:100%;">Обновить пароль</button>
+    </form>
+
+    <div class="sv-auth-footer">
+        <div class="sv-auth-links">
+            <a href="/Account/SignIn">Вернуться ко входу</a>
+            <span style="color:var(--line-strong);">·</span>
+            <a href="/Account/SignUp">Создать аккаунт</a>
+        </div>
+    </div>
+</div>

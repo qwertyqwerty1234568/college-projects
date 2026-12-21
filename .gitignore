@@ -25,3 +25,10 @@ ehthumbs.db
 .idea/
 *.swp
 *.swo
+
+# Артефакты Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.suo
+*.user

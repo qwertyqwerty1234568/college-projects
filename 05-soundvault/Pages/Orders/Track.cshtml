@@ -1,0 +1,136 @@
+@page "{id}"
+@model SoundVault.Web.Pages.Orders.TrackModel
+@{
+    var o = Model.Order!;
+    ViewData["Title"] = $"Заказ {o.ReferenceCode}";
+    bool canCancel = o.CurrentStage == OrderStage.Created || o.CurrentStage == OrderStage.Confirmed || o.CurrentStage == OrderStage.Paid;
+    bool canPay = o.CurrentStage == OrderStage.Created &&
+        (o.PaymentOption.Contains("онлайн", StringComparison.OrdinalIgnoreCase) || o.PaymentOption.Contains("СБП", StringComparison.OrdinalIgnoreCase));
+
+    var stages = new[]
+    {
+        OrderStage.Created, OrderStage.Paid, OrderStage.Confirmed, OrderStage.Dispatched, OrderStage.Delivered
+    };
+    int stageIdx = Array.IndexOf(stages, o.CurrentStage);
+}
+
+<div class="sv-card sv-card-pad" style="margin-bottom:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:18px;">
+        <div>
+            <h1 class="sv-page-title">Заказ <span class="sv-mono">@o.ReferenceCode</span></h1>
+            <div style="font-size:0.92rem; color:var(--ink-muted); margin-top:4px;">@o.PlacedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") • @o.DeliveryOption</div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <span id="svLiveOrderStage" data-order-id="@o.Id"
+                  class="sv-badge @(o.CurrentStage == OrderStage.Cancelled ? "sv-badge-danger" : (o.CurrentStage == OrderStage.Delivered ? "sv-badge-olive" : "sv-badge-ochre"))"
+                  style="font-size:0.9rem; padding:7px 14px;">
+                Этап: @o.CurrentStage
+            </span>
+            <button type="button" class="sv-btn sv-btn-outline sv-btn-sm sv-no-print" onclick="window.print()">Печать</button>
+        </div>
+    </div>
+
+    @if (o.CurrentStage != OrderStage.Cancelled)
+    {
+        <div class="sv-stepper" style="margin-bottom:20px;">
+            @for (int i = 0; i < stages.Length; i++)
+            {
+                var cls = i < stageIdx ? "done" : (i == stageIdx ? "current" : "");
+                <div class="sv-step @cls">@stages[i]</div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="sv-alert-banner err" style="margin-bottom:18px;">
+            <span>Заказ аннулирован. Все позиции возвращены на склад.</span>
+        </div>
+    }
+
+    <div class="sv-grid-3" style="margin-bottom:22px;">
+        <div style="padding:16px; background:var(--surface-soft); border-radius:var(--radius-sm); border:1px solid var(--line);">
+            <div style="font-size:0.82rem; color:var(--ink-muted); font-weight:800; margin-bottom:6px; letter-spacing:0.04em;">ПОЛУЧАТЕЛЬ</div>
+            <strong style="font-size:1rem;">@o.RecipientName</strong>
+            <div style="font-size:0.92rem; color:var(--ink-secondary); margin-top:2px;">@o.RecipientPhone</div>
+        </div>
+        <div style="padding:16px; background:var(--surface-soft); border-radius:var(--radius-sm); border:1px solid var(--line);">
+            <div style="font-size:0.82rem; color:var(--ink-muted); font-weight:800; margin-bottom:6px; letter-spacing:0.04em;">ДОСТАВКА</div>
+            <strong style="font-size:1rem;">@o.DestinationAddress</strong>
+            @if (!string.IsNullOrEmpty(o.BuyerNote))
+            {
+                <div style="font-size:0.9rem; color:var(--ink-muted); margin-top:4px;">Заметка: @o.BuyerNote</div>
+            }
+        </div>
+        <div style="padding:16px; background:var(--surface-soft); border-radius:var(--radius-sm); border:1px solid var(--line);">
+            <div style="font-size:0.82rem; color:var(--ink-muted); font-weight:800; margin-bottom:6px; letter-spacing:0.04em;">РАСЧЁТ</div>
+            <div style="font-size:0.95rem;">@o.PaymentOption</div>
+            @if (o.VoucherDiscount > 0)
+            {
+                <div style="font-size:0.9rem; color:var(--olive); margin-top:2px;">Промокод @o.AppliedVoucher: −@o.VoucherDiscount.ToString("N0") ₽</div>
+            }
+            <div style="font-size:0.9rem; color:var(--ink-muted); margin-top:2px;">Доставка: @(o.DeliveryFee == 0 ? "0 ₽" : $"{o.DeliveryFee:N0} ₽")</div>
+            <div class="sv-price" style="font-size:1.45rem; margin-top:6px;">@o.GrandTotal.ToString("N0") ₽</div>
+        </div>
+    </div>
+
+    <h3 style="font-size:1.05rem; margin-bottom:10px;">Состав заказа</h3>
+    <div class="sv-table-wrap" style="margin-bottom:20px;">
+        <table class="sv-table">
+            <thead>
+                <tr>
+                    <th>Инструмент</th>
+                    <th>Цена</th>
+                    <th>Кол-во</th>
+                    <th>Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in o.Lines)
+                {
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <img src="@line.ArtworkPath" alt="" style="width:42px; height:42px; object-fit:contain; background:var(--surface-soft); border-radius:6px; padding:3px;" />
+                                <a href="/Showcase/Item/@line.InstrumentId" style="font-weight:700; text-decoration:none;">@line.Title</a>
+                            </div>
+                        </td>
+                        <td class="sv-mono">@line.UnitPrice.ToString("N0") ₽</td>
+                        <td>@line.Quantity шт.</td>
+                        <td class="sv-mono" style="font-weight:800;">@line.LineTotal.ToString("N0") ₽</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (o.Timeline.Count > 0)
+    {
+        <h3 style="font-size:1.05rem; margin-bottom:10px;">История событий</h3>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px;">
+            @foreach (var ev in o.Timeline.OrderByDescending(e => e.OccurredAt))
+            {
+                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:10px 12px; background:var(--surface-soft); border-radius:var(--radius-xs); font-size:0.84rem;">
+                    <div><strong>@ev.Stage</strong> — @ev.Remark</div>
+                    <span class="sv-mono" style="color:var(--ink-muted); font-size:0.78rem;">@ev.OccurredAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="sv-no-print" style="display:flex; gap:10px; flex-wrap:wrap;">
+        @if (canPay)
+        {
+            <a href="/Checkout/Pay/@o.Id" class="sv-btn sv-btn-primary">Оплатить сейчас</a>
+        }
+        <form method="post" asp-page-handler="Repeat">
+            <button type="submit" class="sv-btn sv-btn-outline">Повторить заказ</button>
+        </form>
+        <a href="/Lounge?order=@o.ReferenceCode" class="sv-btn sv-btn-outline">Вопрос в лаунж</a>
+        @if (canCancel)
+        {
+            <form method="post" asp-page-handler="Cancel" onsubmit="return confirmFormSubmit(event, this, 'Отменить заказ?', 'Позиции будут возвращены на склад.')">
+                <button type="submit" class="sv-btn sv-btn-danger-outline">Отменить заказ</button>
+            </form>
+        }
+    </div>
+</div>

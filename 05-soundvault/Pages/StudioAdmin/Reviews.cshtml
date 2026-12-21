@@ -1,0 +1,62 @@
+@page
+@model SoundVault.Web.Pages.StudioAdmin.ReviewsModel
+@{
+    ViewData["Title"] = "Модерация отзывов";
+}
+
+<partial name="_StudioNav" />
+
+<div class="sv-toolbar">
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <a href="/StudioAdmin/Reviews?filter=all" class="sv-chip @(Model.Filter == "all" ? "active" : "")">Все (@Model.TotalCount)</a>
+        <a href="/StudioAdmin/Reviews?filter=unanswered" class="sv-chip @(Model.Filter == "unanswered" ? "active" : "")">Без ответа (@Model.UnansweredCount)</a>
+        <a href="/StudioAdmin/Reviews?filter=answered" class="sv-chip @(Model.Filter == "answered" ? "active" : "")">С ответом (@Model.AnsweredCount)</a>
+        <a href="/StudioAdmin/Reviews?filter=low_rating" class="sv-chip @(Model.Filter == "low_rating" ? "active" : "")">≤ 3 ★ (@Model.LowRatingCount)</a>
+    </div>
+
+    <form method="get" style="display:flex; gap:6px;">
+        <input type="hidden" name="filter" value="@Model.Filter" />
+        <input type="search" name="search" value="@Model.Search" class="sv-input" style="width:200px; padding:6px 10px;" placeholder="Поиск по отзывам..." />
+        <button type="submit" class="sv-btn sv-btn-outline sv-btn-sm">Найти</button>
+    </form>
+</div>
+
+<div style="display:flex; flex-direction:column; gap:12px;">
+    @if (Model.Reviews.Count == 0)
+    {
+        <div class="sv-card sv-card-pad" style="text-align:center; padding:32px; color:var(--ink-muted);">Отзывов по выбранным фильтрам нет.</div>
+    }
+    @foreach (var r in Model.Reviews)
+    {
+        <div class="sv-card sv-card-pad">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                <a href="/Showcase/Item/@r.InstrumentId" style="font-weight:800; text-decoration:none;">@r.InstrumentTitle</a>
+                <span style="color:var(--ochre); font-weight:800;">@r.Stars ★</span>
+            </div>
+            <div style="font-size:0.78rem; color:var(--ink-muted); margin-bottom:8px;">
+                @r.AuthorName • @r.PublishedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+            </div>
+            <p style="margin:0 0 10px;">@r.Body</p>
+
+            @if (!string.IsNullOrEmpty(r.StudioResponse))
+            {
+                <div style="padding:10px 12px; background:var(--olive-soft); border-left:3px solid var(--olive); border-radius:6px; font-size:0.84rem; margin-bottom:10px;">
+                    <strong>@r.ResponderName:</strong> @r.StudioResponse
+                </div>
+            }
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <form method="post" asp-page-handler="Reply" style="display:flex; gap:6px; flex:1;">
+                    <input type="hidden" name="reviewId" value="@r.Id" />
+                    <input type="hidden" name="instrumentId" value="@r.InstrumentId" />
+                    <input type="text" name="replyText" class="sv-input" style="padding:6px 10px;" placeholder="Ответ от лица студии..." required />
+                    <button type="submit" class="sv-btn sv-btn-primary sv-btn-sm">Сохранить ответ</button>
+                </form>
+                <form method="post" asp-page-handler="Delete" onsubmit="return confirmFormSubmit(event, this, 'Удалить отзыв?', 'Отзыв исчезнет из карточки товара.')">
+                    <input type="hidden" name="reviewId" value="@r.Id" />
+                    <button type="submit" class="sv-btn sv-btn-danger-outline sv-btn-sm">Удалить</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

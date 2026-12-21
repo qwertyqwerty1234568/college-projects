@@ -1,0 +1,40 @@
+@inject IVaultDatabase VaultDb
+@{
+    var path = Context.Request.Path.Value ?? "";
+    var isDirector = User.IsInRole(VaultRoles.Director);
+    var orders = VaultDb.ListAllOrders();
+    var instruments = VaultDb.ListInstruments();
+    var reviews = VaultDb.ListAllReviews();
+    var pendingOrders = orders.Count(o => o.CurrentStage == OrderStage.Created || o.CurrentStage == OrderStage.Confirmed);
+    var lowStock = instruments.Count(i => i.StockUnits < 3);
+    var unansweredReviews = reviews.Count(r => string.IsNullOrEmpty(r.StudioResponse));
+    var accountsCount = VaultDb.ListAccounts().Count;
+}
+
+<div class="sv-page-head">
+    <div>
+        <h1 class="sv-page-title">Управление студией SoundVault</h1>
+        <p class="sv-page-sub">Аналитика продаж, склад инструментов, заказы и модерация</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a href="/StudioAdmin" class="sv-btn sv-btn-sm @(path.Equals("/StudioAdmin", StringComparison.OrdinalIgnoreCase) || path.Equals("/StudioAdmin/Index", StringComparison.OrdinalIgnoreCase) ? "sv-btn-primary" : "sv-btn-outline")">
+            Сводка
+        </a>
+        <a href="/StudioAdmin/Orders" class="sv-btn sv-btn-sm @(path.Contains("/Orders", StringComparison.OrdinalIgnoreCase) ? "sv-btn-primary" : "sv-btn-outline")">
+            Заказы (@pendingOrders)
+        </a>
+        <a href="/StudioAdmin/Inventory" class="sv-btn sv-btn-sm @(path.Contains("/Inventory", StringComparison.OrdinalIgnoreCase) ? "sv-btn-primary" : "sv-btn-outline")">
+            Склад (@lowStock)
+        </a>
+        <a href="/StudioAdmin/Reviews" class="sv-btn sv-btn-sm @(path.Contains("/Reviews", StringComparison.OrdinalIgnoreCase) ? "sv-btn-primary" : "sv-btn-outline")">
+            Отзывы (@unansweredReviews)
+        </a>
+        @if (isDirector)
+        {
+            <a href="/StudioAdmin/Accounts" class="sv-btn sv-btn-sm @(path.Contains("/Accounts", StringComparison.OrdinalIgnoreCase) ? "sv-btn-primary" : "sv-btn-outline")">
+                Аккаунты (@accountsCount)
+            </a>
+        }
+        <a href="/Lounge" class="sv-btn sv-btn-sm sv-btn-outline">Лаунж</a>
+    </div>
+</div>

@@ -1,0 +1,279 @@
+@page "{id:int}"
+@model SoundVault.Web.Pages.Showcase.ItemModel
+@{
+    var d = Model.Detail!;
+    var inst = d.Instrument;
+    ViewData["Title"] = inst.Title;
+    var isStaff = VisitorIdentityResolver.IsStaff(User);
+}
+
+<nav class="sv-breadcrumbs">
+    <a href="/">Витрина</a> <span>/</span>
+    <a href="/?section=@Uri.EscapeDataString(inst.Section)">@inst.Section</a> <span>/</span>
+    @if (!string.IsNullOrWhiteSpace(inst.GearType))
+    {
+        <a href="/?gearType=@Uri.EscapeDataString(inst.GearType)">@inst.GearType</a> <span>/</span>
+    }
+    <span style="color:var(--ink); font-weight:700;">@inst.Title</span>
+</nav>
+
+<div class="sv-item-hero">
+    <div class="sv-item-gallery">
+        <img src="@inst.ArtworkPath" alt="@inst.Title" />
+    </div>
+
+    <div class="sv-card sv-card-pad sv-item-buybox">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <a href="/?makers=@Uri.EscapeDataString(inst.Maker)" class="sv-badge sv-badge-neutral" style="text-decoration:none;">@inst.Maker</a>
+            @if (!string.IsNullOrWhiteSpace(inst.GearType))
+            {
+                <a href="/?gearType=@Uri.EscapeDataString(inst.GearType)" class="sv-badge sv-badge-neutral" style="text-decoration:none;">@inst.GearType</a>
+            }
+            @if (inst.ReleaseYear > 0)
+            {
+                <a href="/?years=@inst.ReleaseYear" class="sv-badge sv-badge-neutral sv-mono" style="text-decoration:none;">@inst.ReleaseYear</a>
+            }
+            @if (!string.IsNullOrWhiteSpace(inst.OriginCountry))
+            {
+                <span class="sv-badge sv-badge-neutral">@inst.OriginCountry</span>
+            }
+            <span class="sv-badge sv-badge-neutral">Гарантия @inst.WarrantyMonths мес.</span>
+            @if (inst.HasClearanceDiscount)
+            {
+                <span class="sv-badge sv-badge-terracotta">Уценка −30% (остаток @inst.StockUnits шт.)</span>
+            }
+            else if (inst.IsSoldOut)
+            {
+                <span class="sv-badge sv-badge-danger">Раскуплено</span>
+            }
+            else
+            {
+                <span class="sv-badge sv-badge-olive">В наличии: @inst.StockUnits шт.</span>
+            }
+        </div>
+
+        <h1 style="font-size:clamp(1.55rem, 2.2vw, 1.95rem); line-height:1.22; margin-bottom:12px;">@inst.Title</h1>
+
+        @if (d.Reviews.Count > 0)
+        {
+            <div style="margin-bottom:14px; font-size:0.96rem; font-weight:700; color:var(--ochre);">
+                ★ @d.AverageStars / 5 <span style="color:var(--ink-muted); font-weight:500;">(@d.Reviews.Count отз.)</span>
+            </div>
+        }
+
+        <p style="color:var(--ink-secondary); font-size:1.02rem; line-height:1.6; margin:0 0 22px; max-width:68ch;">@inst.EditorialNotes</p>
+
+        <div class="sv-item-pricebox">
+            <div>
+                @if (inst.HasClearanceDiscount)
+                {
+                    <div class="sv-price-old" style="font-size:0.98rem;">@inst.BasePrice.ToString("N0") ₽</div>
+                    <div class="sv-price" style="font-size:2.05rem; color:var(--terracotta);">@inst.FinalPrice.ToString("N0") ₽</div>
+                    <div style="font-size:0.86rem; color:var(--terracotta); font-weight:700; margin-top:4px;">Скидка 30% активирована для последних экземпляров</div>
+                }
+                else
+                {
+                    <div class="sv-price" style="font-size:2.05rem;">@inst.BasePrice.ToString("N0") ₽</div>
+                }
+            </div>
+            <div style="text-align:right; font-size:0.88rem; color:var(--ink-secondary);">
+                <div style="font-weight:700; color:var(--ink);">@(inst.FinalPrice >= 6000 ? "Бесплатная доставка" : "Доставка 550 ₽")</div>
+                <div style="color:var(--ink-muted);">Прослушивание на Покровке, 28</div>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; align-items:stretch;">
+            @if (inst.IsSoldOut)
+            {
+                <button type="button" class="sv-btn sv-btn-terracotta sv-btn-lg" style="flex:1;" onclick="openWaitlistModal(@inst.Id)">
+                    Уведомить о поступлении
+                </button>
+            }
+            else
+            {
+                <div class="sv-qty-stepper">
+                    <button type="button" aria-label="Уменьшить количество" onclick="const el=document.getElementById('detailQty'); el.value=Math.max(1, (parseInt(el.value,10)||1)-1);">−</button>
+                    <input id="detailQty" type="number" value="1" min="1" max="@inst.StockUnits" />
+                    <button type="button" aria-label="Увеличить количество" onclick="const el=document.getElementById('detailQty'); el.value=Math.min(@inst.StockUnits, (parseInt(el.value,10)||1)+1);">+</button>
+                </div>
+                <button type="button" class="sv-btn sv-btn-primary sv-btn-lg" style="flex:1;"
+                        onclick="addToBag(@inst.Id, parseInt(document.getElementById('detailQty').value || '1', 10))">
+                    Добавить в корзину
+                </button>
+            }
+        </div>
+
+        <div style="display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;">
+            <button type="button" class="sv-like-pill sv-like-pill-lg @(d.IsLiked ? "is-liked" : "")"
+                    data-like-id="@inst.Id" onclick="toggleLike(this, @inst.Id)">
+                <span class="js-like-icon">♥</span>
+                <span>Нравится</span>
+                <span class="js-like-count">@d.LikesCount</span>
+            </button>
+            <button type="button" class="sv-btn sv-btn-outline @(d.IsBookmarked ? "is-fav" : "")"
+                    data-bookmark-id="@inst.Id" onclick="toggleBookmark(this, @inst.Id)" style="flex:1;">
+                <span class="js-fav-label">@(d.IsBookmarked ? "В избранном" : "В избранное")</span>
+            </button>
+            <button type="button" class="sv-btn sv-btn-outline @(d.IsInVersus ? "is-cmp" : "")"
+                    data-versus-id="@inst.Id" data-gear-type="@inst.GearType" onclick="toggleVersus(this, @inst.Id)" style="flex:1;">
+                <span class="js-cmp-label">@(d.IsInVersus ? "В сравнении" : "Сравнить")</span>
+            </button>
+        </div>
+
+        @if (inst.Tags.Count > 0)
+        {
+            <div class="sv-card-tags" style="margin-bottom:14px;">
+                @foreach (var tag in inst.Tags)
+                {
+                    <a href="/?tags=@Uri.EscapeDataString(tag)" class="sv-card-tag" style="text-decoration:none;">#@tag</a>
+                }
+            </div>
+        }
+
+        <div class="sv-item-perks">
+            <div>
+                <div style="font-weight:700; color:var(--ink);">Модель и год выпуска</div>
+                <div style="color:var(--ink-muted);">@inst.Maker · @inst.GearType · @inst.ReleaseYear г.</div>
+            </div>
+            <div>
+                <div style="font-weight:700; color:var(--ink);">Гарантия и доставка</div>
+                <div style="color:var(--ink-muted);">@inst.WarrantyMonths мес. · от 6 000 ₽ бесплатно</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (inst.TechSpecs.Count > 0)
+{
+    <section class="sv-card sv-card-pad" style="margin-bottom:26px;">
+        <h2 style="font-size:1.3rem; margin-bottom:14px;">Технические характеристики</h2>
+        <div class="sv-specs-grid">
+            @foreach (var kv in inst.TechSpecs)
+            {
+                <div class="sv-spec-row">
+                    <span class="sv-spec-key">@kv.Key</span>
+                    <span class="sv-spec-val">@kv.Value</span>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="sv-card sv-card-pad" style="margin-bottom:26px;">
+    <h2 style="font-size:1.3rem; margin-bottom:18px;">Отзывы клиентов (@d.Reviews.Count)</h2>
+
+    <div class="sv-split-main">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+            @if (d.Reviews.Count == 0)
+            {
+                <p style="color:var(--ink-muted); margin:0;">Отзывов пока нет.</p>
+            }
+            @foreach (var r in d.Reviews)
+            {
+                <div style="padding:16px 18px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface-soft);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <strong style="font-size:1rem;">@r.AuthorName</strong>
+                        <span style="color:var(--ochre); font-weight:800; font-size:0.95rem;">@r.Stars ★</span>
+                    </div>
+                    <div style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:10px;">@r.PublishedAt.ToLocalTime().ToString("dd.MM.yyyy")</div>
+                    <p style="margin:0 0 10px; font-size:0.96rem; line-height:1.55;">@r.Body</p>
+
+                    @if (!string.IsNullOrEmpty(r.StudioResponse))
+                    {
+                        <div style="margin-top:10px; padding:12px 14px; background:var(--olive-soft); border-left:3px solid var(--olive); border-radius:8px; font-size:0.92rem; line-height:1.5;">
+                            <strong>Ответ студии (@r.ResponderName):</strong>
+                            <div style="margin-top:3px;">@r.StudioResponse</div>
+                        </div>
+                    }
+
+                    @if (isStaff)
+                    {
+                        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+                            <form method="post" action="/StudioAdmin/Reviews?handler=Reply" style="display:flex; gap:8px; flex:1;">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="reviewId" value="@r.Id" />
+                                <input type="hidden" name="instrumentId" value="@inst.Id" />
+                                <input type="hidden" name="returnTo" value="item" />
+                                <input type="text" name="replyText" class="sv-input" placeholder="Официальный ответ студии..." style="padding:8px 12px; font-size:0.9rem;" required />
+                                <button type="submit" class="sv-btn sv-btn-primary sv-btn-sm">Ответить</button>
+                            </form>
+                            <form method="post" action="/StudioAdmin/Reviews?handler=Delete" onsubmit="return confirmFormSubmit(event, this, 'Удалить отзыв?', 'Отзыв будет удалён без возможности восстановления.')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="reviewId" value="@r.Id" />
+                                <input type="hidden" name="instrumentId" value="@inst.Id" />
+                                <input type="hidden" name="returnTo" value="item" />
+                                <button type="submit" class="sv-btn sv-btn-danger-outline sv-btn-sm">Удалить</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div style="padding:20px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface);">
+            <h3 style="font-size:1.12rem; margin-bottom:12px;">Оставить отзыв</h3>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form method="post" asp-page-handler="AddReview" novalidate data-sv-validate>
+                    <label class="sv-field-label" asp-for="RatingStars">Оценка</label>
+                    <select asp-for="RatingStars" class="sv-select" style="margin-bottom:12px;">
+                        <option value="5">5 — Отлично</option>
+                        <option value="4">4 — Хорошо</option>
+                        <option value="3">3 — Неплохо</option>
+                        <option value="2">2 — Есть замечания</option>
+                        <option value="1">1 — Не подошло</option>
+                    </select>
+                    <div class="sv-field" style="margin-bottom:14px;">
+                        <label class="sv-field-label" asp-for="ReviewBody">Комментарий</label>
+                        <textarea asp-for="ReviewBody" class="sv-textarea" rows="4" placeholder="Поделитесь впечатлениями от звучания и сборки..."></textarea>
+                        <span asp-validation-for="ReviewBody" class="sv-field-error"></span>
+                    </div>
+                    <button type="submit" class="sv-btn sv-btn-primary" style="width:100%;">Опубликовать</button>
+                </form>
+            }
+            else
+            {
+                <p style="font-size:0.94rem; color:var(--ink-muted); margin:0 0 14px;">Войдите, чтобы делиться отзывами и оценками.</p>
+                <a href="/Account/SignIn?returnUrl=/Showcase/Item/@inst.Id" class="sv-btn sv-btn-outline" style="width:100%;">Войти в аккаунт</a>
+            }
+        </div>
+    </div>
+</section>
+
+@if (d.RelatedItems.Count > 0)
+{
+    <section style="margin-bottom:24px;">
+        <h2 style="font-size:1.28rem; margin-bottom:14px;">Похожие позиции (@(string.IsNullOrWhiteSpace(inst.GearType) ? inst.Section : inst.GearType))</h2>
+        <div class="sv-related-grid">
+            @foreach (var rel in d.RelatedItems)
+            {
+                <article class="sv-gear-card">
+                    <a href="/Showcase/Item/@rel.Id" class="sv-gear-media" style="padding:20px; height:196px;">
+                        <img src="@rel.ArtworkPath" alt="@rel.Title" style="max-height:152px;" />
+                    </a>
+                    <div class="sv-gear-body">
+                        <div class="sv-gear-meta">
+                            <span class="sv-gear-meta-text">@rel.Maker · @rel.GearType · @rel.ReleaseYear</span>
+                        </div>
+                        <a href="/Showcase/Item/@rel.Id" class="sv-gear-title">@rel.Title</a>
+                        <div class="sv-gear-foot">
+                            <div class="sv-price sv-gear-price-cur" style="color:@(rel.HasClearanceDiscount ? "var(--terracotta)" : "var(--olive)");">@rel.FinalPrice.ToString("N0") ₽</div>
+                            <a href="/Showcase/Item/@rel.Id" class="sv-btn sv-btn-outline sv-btn-sm">Открыть</a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </section>
+}
+
+<div id="svRecentlyViewedItem"></div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            trackViewedInstrument(@inst.Id);
+            renderRecentlyViewedStrip('svRecentlyViewedItem', @inst.Id);
+        });
+    </script>
+}

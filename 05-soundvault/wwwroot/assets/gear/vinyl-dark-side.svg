@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360" fill="none">
+  <defs>
+    <radialGradient id="lpGrooves" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1E2022"/>
+      <stop offset="45%" stop-color="#0E0F10"/>
+      <stop offset="80%" stop-color="#1B1C1F"/>
+      <stop offset="100%" stop-color="#090A0B"/>
+    </radialGradient>
+  </defs>
+  <!-- Pulled-out Vinyl Record -->
+  <circle cx="274" cy="180" r="128" fill="url(#lpGrooves)" stroke="#2F3236" stroke-width="2"/>
+  <circle cx="274" cy="180" r="108" stroke="#2D3035" stroke-width="1"/>
+  <circle cx="274" cy="180" r="88" stroke="#2D3035" stroke-width="1"/>
+  <circle cx="274" cy="180" r="68" stroke="#2D3035" stroke-width="1"/>
+  <circle cx="274" cy="180" r="42" fill="#1A1B1E" stroke="#4B5563" stroke-width="1.5"/>
+  <polygon points="274,158 292,190 256,190" fill="none" stroke="#9CA3AF" stroke-width="2"/>
+  <circle cx="274" cy="180" r="5" fill="#FFFDF9"/>
+  <!-- Black Album Jacket -->
+  <rect x="26" y="42" width="268" height="276" rx="6" fill="#101113" stroke="#2D3034" stroke-width="2"/>
+  <!-- White Light Beam -->
+  <line x1="28" y1="210" x2="146" y2="176" stroke="#F9FAFB" stroke-width="4" opacity="0.92"/>
+  <!-- Prism -->
+  <polygon points="160,118 208,212 112,212" fill="#1A1C20" stroke="#E5E7EB" stroke-width="3"/>
+  <!-- Rainbow Spectrum -->
+  <g stroke-width="4" stroke-linecap="round">
+    <line x1="184" y1="168" x2="292" y2="196" stroke="#EF4444"/>
+    <line x1="186" y1="173" x2="292" y2="202" stroke="#F97316"/>
+    <line x1="188" y1="178" x2="292" y2="208" stroke="#EAB308"/>
+    <line x1="190" y1="183" x2="292" y2="214" stroke="#22C55E"/>
+    <line x1="192" y1="188" x2="292" y2="220" stroke="#3B82F6"/>
+    <line x1="194" y1="193" x2="292" y2="226" stroke="#8B5CF6"/>
+  </g>
+</svg>

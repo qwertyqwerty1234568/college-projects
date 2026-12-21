@@ -1,0 +1,280 @@
+@page
+@model SoundVault.Web.Pages.StudioAdmin.InventoryModel
+@using System.Text.Json
+@using SoundVault.Web.Application
+@{
+    ViewData["Title"] = "Склад инструментов";
+    bool isDirector = User.IsInRole(VaultRoles.Director);
+}
+
+<partial name="_StudioNav" />
+
+<div class="sv-toolbar">
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <a href="/StudioAdmin/Inventory?stockFilter=all" class="sv-chip @(Model.StockFilter == "all" ? "active" : "")">Все (@Model.TotalCount)</a>
+        <a href="/StudioAdmin/Inventory?stockFilter=low_stock" class="sv-chip sale-chip @(Model.StockFilter == "low_stock" ? "active" : "")">Уценка −30% (@Model.LowStockCount)</a>
+        <a href="/StudioAdmin/Inventory?stockFilter=sold_out" class="sv-chip @(Model.StockFilter == "sold_out" ? "active" : "")">Нет в наличии (@Model.SoldOutCount)</a>
+        <a href="/StudioAdmin/Inventory?stockFilter=in_stock" class="sv-chip @(Model.StockFilter == "in_stock" ? "active" : "")">В наличии (3+)</a>
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <form method="get" style="display:flex; gap:6px;">
+            <input type="hidden" name="stockFilter" value="@Model.StockFilter" />
+            <input type="search" name="search" value="@Model.Search" class="sv-input" style="width:190px; padding:6px 10px;" placeholder="Название или ID..." />
+            <button type="submit" class="sv-btn sv-btn-outline sv-btn-sm">Поиск</button>
+        </form>
+        @if (isDirector)
+        {
+            <button type="button" class="sv-btn sv-btn-primary sv-btn-sm" onclick="document.getElementById('svCreateGearModal').classList.add('open')">
+                + Добавить позицию
+            </button>
+        }
+    </div>
+</div>
+
+<div class="sv-card sv-card-pad sv-table-wrap">
+    <table class="sv-table">
+        <thead>
+            <tr>
+                <th>Позиция</th>
+                <th>Раздел / Категория</th>
+                <th>Цена</th>
+                <th>Остаток на складе</th>
+                @if (isDirector)
+                {
+                    <th>Управление</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Instruments)
+            {
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <img src="@item.ArtworkPath" alt="" loading="lazy" decoding="async" style="width:44px; height:44px; object-fit:contain; background:#fff; border:1px solid var(--line); border-radius:6px; padding:3px;" />
+                            <div>
+                                <a href="/Showcase/Item/@item.Id" style="font-weight:700; text-decoration:none;">@item.Title</a>
+                                <div style="font-size:0.75rem; color:var(--ink-muted);">ID #@item.Id • @item.Maker</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>@item.GearType</div>
+                        <div style="font-size:0.74rem; color:var(--ink-muted);">@item.Section · @item.ReleaseYear г. · @item.WarrantyMonths мес.</div>
+                    </td>
+                    <td class="sv-mono">
+                        @if (item.HasClearanceDiscount)
+                        {
+                            <div style="color:var(--terracotta); font-weight:800;">@item.FinalPrice.ToString("N0") ₽</div>
+                            <div style="font-size:0.74rem; color:var(--ink-muted); text-decoration:line-through;">@item.BasePrice.ToString("N0") ₽</div>
+                        }
+                        else
+                        {
+                            <strong>@item.BasePrice.ToString("N0") ₽</strong>
+                        }
+                    </td>
+                    <td>
+                        <form method="post" asp-page-handler="SetStock" style="display:flex; gap:6px; align-items:center;">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input type="hidden" name="search" value="@Model.Search" />
+                            <input type="hidden" name="section" value="@Model.Section" />
+                            <input type="hidden" name="stockFilter" value="@Model.StockFilter" />
+                            <input type="number" name="stock" value="@item.StockUnits" min="0" class="sv-input" style="width:72px; padding:5px 8px;" />
+                            <button type="submit" class="sv-btn sv-btn-outline sv-btn-sm">ОК</button>
+                        </form>
+                    </td>
+                    @if (isDirector)
+                    {
+                        <td>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" class="sv-btn sv-btn-outline sv-btn-sm"
+                                        onclick="openEditGear(@item.Id)">
+                                    Править
+                                </button>
+                                <form method="post" asp-page-handler="Delete" onsubmit="return confirmFormSubmit(event, this, 'Удалить товар?', 'Позиция будет полностью удалена.')">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="sv-btn sv-btn-danger-outline sv-btn-sm">Удалить</button>
+                                </form>
+                            </div>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (isDirector)
+{
+    <datalist id="svGearTypeList">
+        @foreach (var gt in CatalogService.KnownGearTypes)
+        {
+            <option value="@gt"></option>
+        }
+    </datalist>
+
+    <div id="svCreateGearModal" class="sv-modal" onclick="if(event.target===this) this.classList.remove('open')">
+        <div class="sv-modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="font-size:1.1rem;">Новый инструмент в каталог</h3>
+                <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" onclick="document.getElementById('svCreateGearModal').classList.remove('open')">✕</button>
+            </div>
+            <form method="post" asp-page-handler="Create" style="display:flex; flex-direction:column; gap:10px;">
+                <input name="title" class="sv-input" placeholder="Название модели" required />
+                <div class="sv-grid-2">
+                    <input name="maker" class="sv-input" placeholder="Бренд (Fender, Moog...)" required />
+                    <input name="section" class="sv-input" placeholder="Раздел каталога" value="Электрогитары и бас" required />
+                </div>
+                <div class="sv-grid-2">
+                    <input id="crGearType" name="gearType" class="sv-input" list="svGearTypeList" placeholder="Тип товара (для сравнения)" value="Электрогитары" required />
+                    <input name="usageContext" class="sv-input" placeholder="Сценарий (Студия, Сцена...)" value="Студия и сцена" />
+                </div>
+                <div class="sv-grid-2">
+                    <input name="releaseYear" type="number" class="sv-input" placeholder="Год выпуска" value="2024" min="1950" max="2030" required />
+                    <input name="warrantyMonths" type="number" class="sv-input" placeholder="Гарантия (мес.)" value="24" min="1" max="120" required />
+                </div>
+                <div class="sv-grid-2">
+                    <input name="originCountry" class="sv-input" placeholder="Страна (США, Япония...)" />
+                    <input name="tagsText" class="sv-input" placeholder="Теги через запятую" />
+                </div>
+                <input name="summary" class="sv-input" placeholder="Краткое описание" required />
+                <textarea name="editorialNotes" class="sv-textarea" rows="2" placeholder="Подробное описание"></textarea>
+                <div class="sv-grid-2">
+                    <input name="basePrice" type="number" class="sv-input" placeholder="Цена ₽" required min="1" />
+                    <input name="stockUnits" type="number" class="sv-input" placeholder="Остаток шт." value="5" min="0" />
+                </div>
+                <select name="artworkPath" class="sv-select">
+                    @foreach (var art in Model.Artworks)
+                    {
+                        <option value="@art">@art</option>
+                    }
+                </select>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:0.76rem; color:var(--ink-muted);">Характеристики (Ключ: Значение)</span>
+                    <button type="button" class="sv-btn sv-btn-outline sv-btn-sm" onclick="fillSpecTemplate('crGearType', 'crSpecs')">Шаблон по типу</button>
+                </div>
+                <textarea id="crSpecs" name="specsText" class="sv-textarea" rows="3" placeholder="Параметр: значение (каждый с новой строки)"></textarea>
+                <label style="display:flex; gap:8px; align-items:center; font-size:0.85rem;">
+                    <input type="checkbox" name="isSpotlight" value="true" /> Выбор студии (Spotlight)
+                </label>
+                <button type="submit" class="sv-btn sv-btn-primary">Добавить</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="svEditGearModal" class="sv-modal" onclick="if(event.target===this) this.classList.remove('open')">
+        <div class="sv-modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="font-size:1.1rem;">Редактирование позиции</h3>
+                <button type="button" class="sv-btn sv-btn-ghost sv-btn-sm" onclick="document.getElementById('svEditGearModal').classList.remove('open')">✕</button>
+            </div>
+            <form method="post" asp-page-handler="Edit" style="display:flex; flex-direction:column; gap:10px;">
+                <input type="hidden" id="edId" name="id" />
+                <input id="edTitle" name="title" class="sv-input" required />
+                <div class="sv-grid-2">
+                    <input id="edMaker" name="maker" class="sv-input" required />
+                    <input id="edSection" name="section" class="sv-input" required />
+                </div>
+                <div class="sv-grid-2">
+                    <input id="edGearType" name="gearType" class="sv-input" list="svGearTypeList" placeholder="Тип товара" required />
+                    <input id="edUsage" name="usageContext" class="sv-input" placeholder="Сценарий" />
+                </div>
+                <div class="sv-grid-2">
+                    <input id="edReleaseYear" name="releaseYear" type="number" class="sv-input" placeholder="Год выпуска" min="1950" max="2030" required />
+                    <input id="edWarranty" name="warrantyMonths" type="number" class="sv-input" placeholder="Гарантия (мес.)" min="1" max="120" required />
+                </div>
+                <div class="sv-grid-2">
+                    <input id="edCountry" name="originCountry" class="sv-input" placeholder="Страна" />
+                    <input id="edTags" name="tagsText" class="sv-input" placeholder="Теги через запятую" />
+                </div>
+                <input id="edSummary" name="summary" class="sv-input" required />
+                <textarea id="edNotes" name="editorialNotes" class="sv-textarea" rows="2"></textarea>
+                <div class="sv-grid-2">
+                    <input id="edPrice" name="basePrice" type="number" step="0.01" class="sv-input" required />
+                    <input id="edStock" name="stockUnits" type="number" class="sv-input" required />
+                </div>
+                <select id="edArt" name="artworkPath" class="sv-select">
+                    @foreach (var art in Model.Artworks)
+                    {
+                        <option value="@art">@art</option>
+                    }
+                </select>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:0.76rem; color:var(--ink-muted);">Характеристики (Ключ: Значение)</span>
+                    <button type="button" class="sv-btn sv-btn-outline sv-btn-sm" onclick="fillSpecTemplate('edGearType', 'edSpecs')">Шаблон по типу</button>
+                </div>
+                <textarea id="edSpecs" name="specsText" class="sv-textarea" rows="4"></textarea>
+                <label style="display:flex; gap:8px; align-items:center; font-size:0.85rem;">
+                    <input id="edSpot" type="checkbox" name="isSpotlight" value="true" /> Выбор студии
+                </label>
+                <button type="submit" class="sv-btn sv-btn-primary">Сохранить</button>
+            </form>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        const specSchemaMap = @Html.Raw(JsonSerializer.Serialize(CatalogService.StandardSpecKeysByGearType));
+
+        const gearCatalogMap = @Html.Raw(JsonSerializer.Serialize(
+            Model.Instruments.ToDictionary(
+                i => i.Id,
+                i => new {
+                    id = i.Id,
+                    title = i.Title,
+                    maker = i.Maker,
+                    section = i.Section,
+                    gearType = i.GearType,
+                    usage = i.UsageContext,
+                    country = i.OriginCountry,
+                    releaseYear = i.ReleaseYear,
+                    warranty = i.WarrantyMonths,
+                    tags = string.Join(", ", i.Tags),
+                    summary = i.Summary,
+                    notes = i.EditorialNotes,
+                    price = i.BasePrice,
+                    stock = i.StockUnits,
+                    art = i.ArtworkPath,
+                    spot = i.IsSpotlight,
+                    specs = string.Join("\n", i.TechSpecs.Select(kv => $"{kv.Key}: {kv.Value}"))
+                })));
+
+        function fillSpecTemplate(typeInputId, textareaId) {
+            const typeVal = (document.getElementById(typeInputId)?.value || '').trim();
+            const keys = specSchemaMap[typeVal];
+            const ta = document.getElementById(textareaId);
+            if (!keys || !ta) return;
+            const existing = {};
+            ta.value.split(/\r?\n/).forEach(line => {
+                const idx = line.indexOf(':');
+                if (idx > 0) existing[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+            });
+            ta.value = keys.map(k => `${k}: ${existing[k] || ''}`).join('\n');
+        }
+
+        function openEditGear(id) {
+            const g = gearCatalogMap[id];
+            if (!g) return;
+            document.getElementById('edId').value = g.id;
+            document.getElementById('edTitle').value = g.title;
+            document.getElementById('edMaker').value = g.maker;
+            document.getElementById('edSection').value = g.section;
+            document.getElementById('edGearType').value = g.gearType || '';
+            document.getElementById('edUsage').value = g.usage || '';
+            document.getElementById('edReleaseYear').value = g.releaseYear || 2024;
+            document.getElementById('edWarranty').value = g.warranty || 24;
+            document.getElementById('edCountry').value = g.country || '';
+            document.getElementById('edTags').value = g.tags || '';
+            document.getElementById('edSummary').value = g.summary;
+            document.getElementById('edNotes').value = g.notes;
+            document.getElementById('edPrice').value = g.price;
+            document.getElementById('edStock').value = g.stock;
+            document.getElementById('edArt').value = g.art;
+            document.getElementById('edSpot').checked = !!g.spot;
+            document.getElementById('edSpecs').value = g.specs;
+            document.getElementById('svEditGearModal').classList.add('open');
+        }
+    </script>
+}

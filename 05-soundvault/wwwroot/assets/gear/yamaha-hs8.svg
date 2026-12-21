@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" fill="none">
+  <defs>
+    <linearGradient id="hsCab" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2D2F31"/>
+      <stop offset="100%" stop-color="#171819"/>
+    </linearGradient>
+    <radialGradient id="whiteCone" cx="45%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#ECEEEF"/>
+      <stop offset="100%" stop-color="#CFD4D9"/>
+    </radialGradient>
+  </defs>
+  <!-- Cabinet -->
+  <rect x="52" y="28" width="256" height="384" rx="14" fill="url(#hsCab)" stroke="#3D4044" stroke-width="2"/>
+  <rect x="64" y="40" width="232" height="360" rx="8" fill="#1E2022" stroke="#2D3033"/>
+  <!-- Tweeter -->
+  <circle cx="180" cy="112" r="44" fill="#131415" stroke="#34373B" stroke-width="2"/>
+  <circle cx="180" cy="112" r="22" fill="#2A2D30" stroke="#45494E"/>
+  <circle cx="180" cy="112" r="14" fill="#141516"/>
+  <circle cx="176" cy="108" r="4" fill="#3E4348" opacity="0.5"/>
+  <!-- Tweeter Screws -->
+  <g fill="#45494E">
+    <circle cx="148" cy="80" r="2.2"/><circle cx="212" cy="80" r="2.2"/>
+    <circle cx="148" cy="144" r="2.2"/><circle cx="212" cy="144" r="2.2"/>
+  </g>
+  <!-- White 8-inch Woofer -->
+  <circle cx="180" cy="272" r="98" fill="#131415" stroke="#36393D" stroke-width="2"/>
+  <circle cx="180" cy="272" r="88" fill="#232528"/>
+  <circle cx="180" cy="272" r="78" fill="url(#whiteCone)" stroke="#BCC2C7" stroke-width="1.5"/>
+  <circle cx="180" cy="272" r="26" fill="#202224" stroke="#111"/>
+  <circle cx="174" cy="266" r="7" fill="#3C4045" opacity="0.45"/>
+  <!-- Woofer Mounting Bolts -->
+  <g fill="#585D63">
+    <circle cx="180" cy="179" r="2.5"/><circle cx="180" cy="365" r="2.5"/>
+    <circle cx="87" cy="272" r="2.5"/><circle cx="273" cy="272" r="2.5"/>
+    <circle cx="114" cy="206" r="2.5"/><circle cx="246" cy="206" r="2.5"/>
+    <circle cx="114" cy="338" r="2.5"/><circle cx="246" cy="338" r="2.5"/>
+  </g>
+  <!-- Logo & Power LED -->
+  <rect x="150" y="384" width="60" height="8" rx="3" fill="#DDE1E5" opacity="0.85"/>
+  <circle cx="274" cy="388" r="3" fill="#E8ECEF"/>
+</svg>

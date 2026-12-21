@@ -1,0 +1,137 @@
+@page
+@model SoundVault.Web.Pages.Account.CabinetModel
+@{
+    ViewData["Title"] = "Личный кабинет";
+    var a = Model.Account;
+    var priv = Model.Privileges;
+}
+
+<div class="sv-page-head">
+    <div>
+        <h1 class="sv-page-title">@a.DisplayName</h1>
+        <div style="font-size:0.94rem; color:var(--ink-muted); margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span>@a.Email</span> · <span>@a.PhoneNumber</span> · <span class="sv-badge sv-badge-olive">@VaultRoles.ToDisplayName(a.AccessRole)</span>
+        </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+        @if (VisitorIdentityResolver.IsStaff(User))
+        {
+            <a href="/StudioAdmin" class="sv-btn sv-btn-primary sv-btn-sm">Студия управления</a>
+        }
+        <form method="post" action="/Account/SignOut">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="sv-btn sv-btn-danger-outline sv-btn-sm">Выйти</button>
+        </form>
+    </div>
+</div>
+
+<div class="sv-grid-3" style="margin-bottom:24px;">
+    <div class="sv-card sv-card-pad">
+        <div style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:4px;">Заказы</div>
+        <div style="font-size:1.65rem; font-weight:800; margin-bottom:6px;">@Model.Orders.Count</div>
+        <a href="/Orders" style="font-size:0.92rem; color:var(--olive); font-weight:700; text-decoration:none;">Смотреть историю →</a>
+    </div>
+    <div class="sv-card sv-card-pad">
+        <div style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:4px;">Избранное</div>
+        <div style="font-size:1.65rem; font-weight:800; margin-bottom:6px;">@Model.Bookmarks.Count</div>
+        <a href="/Showcase/Bookmarks" style="font-size:0.92rem; color:var(--olive); font-weight:700; text-decoration:none;">Открыть список →</a>
+    </div>
+    <div class="sv-card sv-card-pad">
+        <div style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:4px;">Непрочитанные уведомления</div>
+        <div style="font-size:1.65rem; font-weight:800; margin-bottom:6px;">@Model.Alerts.Count(x => !x.Seen)</div>
+        <a href="/Alerts" style="font-size:0.92rem; color:var(--olive); font-weight:700; text-decoration:none;">Открыть центр →</a>
+    </div>
+</div>
+
+<section class="sv-card sv-card-pad" style="margin-bottom:24px; border-left:4px solid var(--olive);">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:14px;">
+        <div>
+            <div style="font-size:0.84rem; color:var(--ink-muted); font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">Программа привилегий</div>
+            <h2 style="font-size:1.35rem; margin-top:4px;">Уровень: <span style="color:var(--olive);">@priv.TierName</span></h2>
+        </div>
+        <div style="text-align:right;">
+            <div style="font-size:0.84rem; color:var(--ink-muted);">Сумма выкупа</div>
+            <div class="sv-price" style="font-size:1.2rem; font-weight:800;">@priv.TotalSpent.ToString("N0") ₽</div>
+        </div>
+    </div>
+
+    @if (priv.ProgressPercent < 100)
+    {
+        <div style="margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.88rem; margin-bottom:6px;">
+                <span>До уровня «@priv.NextTierName»</span>
+                <strong class="sv-mono">осталось @Math.Max(0m, priv.NextTierThreshold - priv.TotalSpent).ToString("N0") ₽</strong>
+            </div>
+            <div class="sv-progress-track">
+                <div class="sv-progress-fill" style="width:@priv.ProgressPercent%"></div>
+            </div>
+        </div>
+    }
+
+    <div class="sv-grid-2" style="gap:16px; align-items:start;">
+        <div>
+            <div style="font-weight:700; font-size:0.95rem; margin-bottom:8px;">Ваши активные привилегии:</div>
+            <ul style="margin:0; padding-left:18px; display:flex; flex-direction:column; gap:5px; font-size:0.93rem; color:var(--ink-secondary);">
+                @foreach (var perk in priv.Perks)
+                {
+                    <li>@perk</li>
+                }
+            </ul>
+        </div>
+        <div style="padding:14px 16px; background:var(--surface-soft); border:1px solid var(--line); border-radius:var(--radius-sm);">
+            <div style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:4px;">Рекомендованный промокод</div>
+            <div class="sv-mono" style="font-size:1.15rem; font-weight:800; color:var(--terracotta); margin-bottom:6px;">@priv.RecommendedVoucher</div>
+            <div style="font-size:0.86rem; color:var(--ink-secondary);">
+                @(priv.FreeDeliveryPrivilege ? "Бесплатная курьерская доставка уже активна для вашего аккаунта." : "Примените промокод в корзине или при оформлении заказа.")
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="sv-grid-2">
+    <section class="sv-card sv-card-pad">
+        <h2 style="font-size:1.22rem; margin-bottom:14px;">Лист ожидания поступлений</h2>
+        @if (Model.Watchlist.Count == 0)
+        {
+            <p style="color:var(--ink-muted); font-size:0.94rem; margin:0;">Вы не подписаны на уведомления о поступлении.</p>
+        }
+        else
+        {
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                @foreach (var w in Model.Watchlist)
+                {
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; background:var(--surface-soft); border-radius:var(--radius-sm);">
+                        <a href="/Showcase/Item/@w.Id" style="font-weight:700; font-size:0.95rem; text-decoration:none;">@w.Title</a>
+                        <form method="post" asp-page-handler="Unwatch">
+                            <input type="hidden" name="instrumentId" value="@w.Id" />
+                            <button type="submit" class="sv-btn sv-btn-outline sv-btn-sm">Отписаться</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="sv-card sv-card-pad">
+        <h2 style="font-size:1.22rem; margin-bottom:14px;">Последние заказы</h2>
+        @if (Model.Orders.Count == 0)
+        {
+            <p style="color:var(--ink-muted); font-size:0.94rem; margin:0;">Пока нет оформленных заказов.</p>
+        }
+        else
+        {
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                @foreach (var o in Model.Orders.Take(4))
+                {
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; background:var(--surface-soft); border-radius:var(--radius-sm);">
+                        <div>
+                            <a href="/Orders/Track/@o.Id" class="sv-mono" style="font-weight:700; text-decoration:none; font-size:0.95rem;">@o.ReferenceCode</a>
+                            <div style="font-size:0.86rem; color:var(--ink-muted); margin-top:2px;">@o.CurrentStage</div>
+                        </div>
+                        <strong class="sv-price">@o.GrandTotal.ToString("N0") ₽</strong>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>

@@ -1,0 +1,89 @@
+@model ShowcaseListResultDto
+@{
+    ViewData["Title"] = "Каталог оборудования (MVC)";
+    var selectedSection = (string)(ViewBag.SelectedSection ?? "Все");
+    var sections = ViewBag.Sections as List<string> ?? [];
+}
+
+<div class="sv-page-head">
+    <div>
+        <h1 class="sv-page-title">Каталог оборудования</h1>
+        <p class="sv-page-sub">Показано моделей: @Model.TotalCount · Скидка −30% при остатке меньше 3 шт.</p>
+    </div>
+    <a href="/" class="sv-btn sv-btn-outline sv-btn-sm">Расширенная витрина</a>
+</div>
+
+<div class="sv-chips-bar" style="margin-bottom:18px;">
+    <a href="/Catalog" class="sv-chip @(selectedSection == "Все" ? "active" : "")">Все разделы</a>
+    @foreach (var sec in sections)
+    {
+        <a href="/Catalog?section=@Uri.EscapeDataString(sec)" class="sv-chip @(selectedSection == sec ? "active" : "")">@sec</a>
+    }
+</div>
+
+<div class="sv-gear-grid">
+    @foreach (var item in Model.Items)
+    {
+        <article class="sv-gear-card">
+            <div class="sv-gear-media">
+                <a href="/Catalog/Details/@item.Id" style="display:contents;">
+                    <img src="@item.ArtworkPath" alt="@item.Title" loading="lazy" decoding="async" />
+                </a>
+                <div class="sv-gear-badges">
+                    @if (item.HasClearanceDiscount)
+                    {
+                        <span class="sv-badge sv-badge-terracotta">−@item.DiscountRate% · @item.StockUnits шт.</span>
+                    }
+                    else if (item.IsSoldOut)
+                    {
+                        <span class="sv-badge sv-badge-neutral">Ожидается</span>
+                    }
+                </div>
+                <div class="sv-gear-float-actions">
+                    <button type="button" class="sv-icon-circle @(item.IsBookmarked ? "is-fav" : "")"
+                            data-bookmark-id="@item.Id" onclick="toggleBookmark(this, @item.Id)" title="В избранное">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="@(item.IsBookmarked ? "currentColor" : "none")" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                    </button>
+                    <button type="button" class="sv-icon-circle @(item.IsInVersus ? "is-cmp" : "")"
+                            data-versus-id="@item.Id" data-gear-type="@item.GearType" onclick="toggleVersus(this, @item.Id)" title="Сравнить">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.17-2.83L3 3"/><path d="m15 9 6-6"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="sv-gear-body">
+                <div class="sv-gear-meta">
+                    <span class="sv-gear-meta-text">@item.Maker · @item.GearType</span>
+                    <button type="button" class="sv-like-pill @(item.IsLiked ? "is-liked" : "")"
+                            data-like-id="@item.Id" onclick="toggleLike(this, @item.Id)" title="Нравится">
+                        <span class="js-like-icon">♥</span>
+                        <span class="js-like-count">@item.LikesCount</span>
+                    </button>
+                </div>
+                <a href="/Catalog/Details/@item.Id" class="sv-gear-title">@item.Title</a>
+                <p class="sv-gear-summary">@item.Summary</p>
+                <div class="sv-gear-foot">
+                    <div class="sv-gear-price-stack">
+                        @if (item.HasClearanceDiscount)
+                        {
+                            <div class="sv-price-old">@item.BasePrice.ToString("N0") ₽</div>
+                            <div class="sv-price sv-gear-price-cur" style="color:var(--terracotta);">@item.FinalPrice.ToString("N0") ₽</div>
+                        }
+                        else
+                        {
+                            <div class="sv-price sv-gear-price-cur">@item.BasePrice.ToString("N0") ₽</div>
+                        }
+                    </div>
+                    @if (item.IsSoldOut)
+                    {
+                        <button type="button" class="sv-btn sv-btn-outline sv-btn-sm" onclick="openWaitlistModal(@item.Id)">Оповестить</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="sv-btn sv-btn-primary sv-btn-sm" onclick="addToBag(@item.Id, 1)">В корзину</button>
+                    }
+                </div>
+            </div>
+        </article>
+    }
+</div>

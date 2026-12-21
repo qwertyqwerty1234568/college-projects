@@ -1,0 +1,27 @@
+# Локальный портативный PHP (в репозиторий не включается)
+_tools/
+
+# Базы данных SQLite (создаются и заполняются автоматически при первом запуске)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+
+# Загруженные пользователями файлы
+02-videohost/storage/uploads/*
+!02-videohost/storage/uploads/.gitkeep
+
+# Временные файлы и логи
+*.log
+*.tmp
+*.bak
+
+# Служебные файлы ОС и редакторов
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
